@@ -39,7 +39,8 @@ services:
 
   consul:
     image: hashicorp/consul:1.20
-    command: agent -server -bootstrap-expect=1 -ui -client=0.0.0.0 -data-dir=/consul/data
+    # server_rejoin_age_max: lokalny Consul startuje także po dłuższej przerwie (domyślnie odmawia po 7 dniach)
+    command: agent -server -bootstrap-expect=1 -ui -client=0.0.0.0 -data-dir=/consul/data -hcl 'server_rejoin_age_max = "87600h"'
     volumes:
       - consul_data:/consul/data
     ports:

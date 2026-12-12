@@ -66,6 +66,21 @@ class ReservationAPITests(TestCase):
         self.assertEqual(second.status_code, 409)
 
     @patch("microservices.reservations.views.call", return_value={"id": 1})
+    def test_reservation_in_the_past_is_rejected(self, remote):
+        headers = {"content_type": "application/json", "HTTP_AUTHORIZATION": f"Bearer {self.token}"}
+        for days in (1, 30):
+            with self.subTest(days_ago=days):
+                data = {**self.data, "start": (self.start - timedelta(days=days + 1)).isoformat(),
+                        "end": (self.end - timedelta(days=days + 1)).isoformat()}
+                result = self.client.post("/api/reservations/", json.dumps(data), **headers)
+                self.assertEqual(result.status_code, 400)
+                self.assertEqual(result.json()["error"], "Reservation cannot start in the past")
+        with patch("microservices.reservations.views.timezone.now", return_value=self.start + timedelta(minutes=1)):
+            started = self.client.post("/api/reservations/", json.dumps(self.data), **headers)
+        self.assertEqual(started.status_code, 400)
+        self.assertEqual(Reservation.objects.count(), 0)
+
+    @patch("microservices.reservations.views.call", return_value={"id": 1})
     def test_students_cannot_book(self, remote):
         student = token_for({"id": 3, "is_student": True})
         result = self.client.post(

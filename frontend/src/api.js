@@ -15,6 +15,7 @@ const messages = {
   'End date must not be before start date': 'Data końcowa nie może być wcześniejsza niż początkowa.',
   'Date range is limited to 366 days': 'Raport może obejmować maksymalnie 366 dni.',
   'Not a guardian of any room': 'Nie masz przypisanych sal, dla których można wygenerować raport.',
+  'Reservation cannot start in the past': 'Nie można rezerwować terminów, które już minęły.',
   'Invalid start': 'Nieprawidłowa data początkowa.',
   'Invalid end': 'Nieprawidłowa data końcowa.',
 };

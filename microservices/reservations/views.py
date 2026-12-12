@@ -108,6 +108,8 @@ def reservations(request):
         raise APIError("room_id required") from exc
     call("rooms", f"/api/rooms/{room_id}/")
     start, end = interval(data)
+    if start <= timezone.now():
+        raise APIError("Reservation cannot start in the past")
     title = str(data.get("title", "")).strip()
     if not title:
         raise APIError("title required")

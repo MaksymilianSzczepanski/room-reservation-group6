@@ -31,10 +31,10 @@ test('pracownik loguje się i składa wniosek z datami w strefie Warszawy', asyn
   const login = page.getByRole('dialog'); await login.getByLabel('Login').fill('pracownik'); await login.getByLabel('Hasło').fill('test-password'); await login.getByRole('button', { name: 'Zaloguj', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Wniosek o rezerwację' })).toBeVisible();
   const dialog = page.getByRole('dialog'); await dialog.getByLabel('Tytuł').fill('Spotkanie');
-  await dialog.getByLabel('Początek').fill('2026-12-01T09:00'); await dialog.getByLabel('Koniec').fill('2026-12-01T10:00');
+  await dialog.getByLabel('Początek').fill('2027-12-01T09:00'); await dialog.getByLabel('Koniec').fill('2027-12-01T10:00');
   await dialog.getByRole('button', { name: 'Wyślij wniosek' }).click();
   await expect(page.getByText('Wniosek o rezerwację został wysłany do opiekuna.')).toBeVisible();
-  expect(posts).toHaveLength(1); expect(posts[0].start).toBe('2026-12-01T09:00:00.000+01:00'); expect(posts[0].room_id).toBe(1);
+  expect(posts).toHaveLength(1); expect(posts[0].start).toBe('2027-12-01T09:00:00.000+01:00'); expect(posts[0].room_id).toBe(1);
 });
 test('wyszukiwarka filtruje po kilku elementach wyposażenia i resetuje filtry', async ({ page }) => {
   const queries = [];
@@ -56,6 +56,7 @@ test('wyszukiwarka filtruje po kilku elementach wyposażenia i resetuje filtry',
 test('zaznaczenie godzin w kalendarzu otwiera formularz z wypełnionym terminem', async ({ page }) => {
   const posts = await mockApi(page); await page.addInitScript(() => sessionStorage.setItem('room-reservation-token', 'test-token'));
   await page.goto('/calendar/1'); await page.getByRole('button', { name: /tydzień/i }).click();
+  await page.locator('.fc-next-button').click();
   const column = page.locator('.fc-timegrid-col[data-date]').first(); const date = await column.getAttribute('data-date');
   const box = await column.boundingBox(); const x = box.x + box.width / 2;
   const from = await page.locator('td.fc-timegrid-slot-lane[data-time="10:00:00"]').boundingBox();
@@ -68,6 +69,28 @@ test('zaznaczenie godzin w kalendarzu otwiera formularz z wypełnionym terminem'
   await dialog.getByLabel('Tytuł').fill('Konsultacje'); await dialog.getByRole('button', { name: 'Wyślij wniosek' }).click();
   await expect(page.getByText('Wniosek o rezerwację został wysłany do opiekuna.')).toBeVisible();
   expect(posts[0].start.startsWith(`${date}T10:00:00`)).toBe(true); expect(posts[0].end.startsWith(`${date}T12:00:00`)).toBe(true);
+});
+test('minionych terminów nie da się zarezerwować z kalendarza', async ({ page }) => {
+  const posts = await mockApi(page); await page.addInitScript(() => sessionStorage.setItem('room-reservation-token', 'test-token'));
+  await page.goto('/calendar/1');
+  await page.locator('.fc-prev-button').click();
+  await page.locator('.fc-daygrid-day.fc-day-past').nth(10).click();
+  await page.getByRole('button', { name: /tydzień/i }).click(); await page.locator('.fc-prev-button').click();
+  const box = await page.locator('.fc-timegrid-col.fc-day-past').first().boundingBox(); const x = box.x + box.width / 2;
+  const from = await page.locator('td.fc-timegrid-slot-lane[data-time="10:00:00"]').boundingBox();
+  const to = await page.locator('td.fc-timegrid-slot-lane[data-time="11:00:00"]').boundingBox();
+  await page.mouse.move(x, from.y + 4); await page.mouse.down(); await page.mouse.move(x, to.y + 4, { steps: 6 }); await page.mouse.up();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Zarezerwuj salę', exact: true }).click();
+  const dialog = page.getByRole('dialog'); await dialog.getByLabel('Tytuł').fill('Za późno');
+  await dialog.getByLabel('Początek').fill('2020-01-07T09:00'); await dialog.getByLabel('Koniec').fill('2020-01-07T10:00');
+  await expect(dialog.getByRole('button', { name: 'Wyślij wniosek' })).toBeDisabled();
+  await expect(dialog.getByRole('status').filter({ hasText: 'Nie można rezerwować terminów, które już minęły.' })).toBeVisible();
+  await dialog.getByLabel('Początek').fill('2027-12-01T21:00'); await dialog.getByLabel('Koniec').fill('2027-12-01T22:30');
+  await expect(dialog.getByText('Rezerwacja musi mieścić się w godzinach 07:00–22:00.')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Wyślij wniosek' })).toBeDisabled();
+  await dialog.getByLabel('Koniec').fill('2027-12-01T22:00');
+  await expect(dialog.getByRole('button', { name: 'Wyślij wniosek' })).toBeEnabled(); expect(posts).toHaveLength(0);
 });
 test('zwykły pracownik nie otwiera administracji', async ({ page }) => {
   await mockApi(page); await page.addInitScript(() => sessionStorage.setItem('room-reservation-token', 'test-token'));

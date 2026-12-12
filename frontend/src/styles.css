@@ -136,6 +136,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid #70ccff; outline-offs
 .fc .fc-event { cursor: pointer; white-space: normal; border-radius: 6px; }
 .fc .fc-daygrid-event { padding: 3px; }
 .fc .fc-daygrid-day:hover { background: #f8fbff; cursor: pointer; }
+.fc .fc-day-past { background: repeating-linear-gradient(135deg, #f8fafc 0 6px, #f1f5f9 6px 12px); }
+.fc .fc-daygrid-day.fc-day-past:hover { background: repeating-linear-gradient(135deg, #f8fafc 0 6px, #f1f5f9 6px 12px); cursor: not-allowed; }
+.fc .fc-day-past .fc-daygrid-day-number { color: #94a3b8; }
+.fc .fc-timegrid-col.fc-day-past { cursor: not-allowed; }
 
 /* ---------- Forms ---------- */
 .form-stack { display: grid; gap: 18px; }
@@ -171,6 +175,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid #70ccff; outline-offs
 .password-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; display: grid; place-items: center; border: none; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; }
 .password-toggle:hover { background: #eef2f7; color: var(--ink); }
 .caps-warning { display: flex; gap: 6px; align-items: center; margin-top: -8px; color: #b45309; font-size: 12.5px; font-weight: 600; }
+.term-warning { display: flex; gap: 8px; align-items: center; padding: 9px 12px; border-radius: 10px; background: #fff7e6; color: #92400e; font-size: 13px; font-weight: 600; }
+.p-button:disabled, .p-button.p-disabled { opacity: 1; background: #cbd5e1; border-color: #cbd5e1; color: #f8fafc; box-shadow: none; cursor: not-allowed; pointer-events: auto; }
+.p-button-outlined:disabled, .p-button-outlined.p-disabled { background: transparent; color: #94a3b8; border-color: #cbd5e1; }
 .login-submit.p-button { width: 100%; padding: .85rem; border-radius: 12px; font-size: 1rem; box-shadow: 0 6px 16px rgba(29,143,243,.3); }
 .login-submit .p-button-label { flex: 0 0 auto; }
 .login-roles { list-style: none; margin: 20px 0 0; padding: 14px 16px; display: grid; gap: 10px; border-radius: 14px; background: #f4f8fd; border: 1px solid #e3ecf7; font-size: 13px; color: #334155; }

@@ -269,6 +269,20 @@ decyzję i powiadomienia; **pozostawia dane testowe w bazie**. Wykonuj go na lok
 bazie demonstracyjnej. Wynik `{"result":"ok", ...}` potwierdza przejście scenariusza,
 nie test obciążenia ani dostarczenie wiadomości do skrzynki.
 
+Dane demonstracyjne do prezentacji:
+
+```powershell
+python scripts/seed_demo.py
+```
+
+Skrypt tworzy przez bramę API pięć wydziałów (budynków) z 14 salami i wyposażeniem,
+opiekuna każdego wydziału, pięciu pracowników, konto studenta oraz 32 rezerwacje na dwa
+tygodnie od najbliższego poniedziałku: zatwierdzone, odrzucone z uzasadnieniem, oczekujące
+i jedną anulowaną. Decyzje podejmują opiekunowie, więc obowiązują zwykłe reguły systemu.
+Ponowne uruchomienie nie tworzy duplikatów. Hasła kont demonstracyjnych skrypt wypisuje
+na końcu: pracownicy `Pracownik123!`, opiekunowie `Opiekun123!`, student `Student123!`.
+Używaj ich tylko lokalnie.
+
 Testy przeglądarkowe z atrapami API, przy działającym frontendzie:
 
 ```powershell

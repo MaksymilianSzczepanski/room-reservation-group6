@@ -1,6 +1,7 @@
 """Small shared transport and authentication layer for the Django services."""
 import json
 import os
+import random
 from functools import wraps
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
@@ -82,8 +83,10 @@ def service_url(name):
         raise APIError(f"Service discovery unavailable: {name}", 503) from exc
     if not instances:
         raise APIError(f"Service unavailable: {name}", 503)
-    service = instances[0]["Service"]
-    address = service.get("Address") or instances[0]["Node"]["Address"]
+    # Spread calls across healthy replicas instead of always using the first one.
+    instance = random.choice(instances)
+    service = instance["Service"]
+    address = service.get("Address") or instance["Node"]["Address"]
     return f"http://{address}:{service['Port']}"
 
 

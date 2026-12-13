@@ -11,6 +11,12 @@ class RoomAPITests(TestCase):
         self.token = token_for({"id": 1, "is_admin": True})
         self.headers = {"HTTP_AUTHORIZATION": f"Bearer {self.token}"}
 
+    def test_health_path_identifies_the_service(self):
+        # Consul checks /api/<service>/health/; another service reusing the IP must fail it.
+        self.assertEqual(self.client.get("/api/rooms/health/").json(), {"service": "rooms", "status": "ok"})
+        self.assertEqual(self.client.get("/api/reports/health/").status_code, 404)
+        self.assertEqual(self.client.get("/health/").status_code, 200)
+
     def test_create_and_filter_rooms(self):
         created = self.client.post(
             "/api/rooms/", json.dumps({"name": "A101", "building": "A", "capacity": 30}),

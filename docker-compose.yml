@@ -1,6 +1,10 @@
 version: '3.8'
 
 x-service: &service
+  # Wszystkie usługi Django korzystają z jednego obrazu. Każda ma "build", więc
+  # "docker compose up --build" na czystym komputerze zbuduje go lokalnie,
+  # zamiast próbować pobrać nieistniejący obraz z rejestru.
+  build: .
   image: room-reservation-service:local
   env_file: .env
   command: sh /app/microservices/start.sh
@@ -40,22 +44,22 @@ services:
   consul:
     image: hashicorp/consul:1.20
     # server_rejoin_age_max: lokalny Consul startuje także po dłuższej przerwie (domyślnie odmawia po 7 dniach)
-    command: agent -server -bootstrap-expect=1 -ui -client=0.0.0.0 -data-dir=/consul/data -hcl 'server_rejoin_age_max = "87600h"'
+    # /consul/services: definicje usług, które nie rejestrują się same (frontend nginx)
+    command: agent -server -bootstrap-expect=1 -ui -client=0.0.0.0 -data-dir=/consul/data -config-dir=/consul/services -hcl 'server_rejoin_age_max = "87600h"'
     volumes:
       - consul_data:/consul/data
+      - ./consul:/consul/services:ro
     ports:
       - "8500:8500"
 
   gateway:
     image: traefik:v3.1
+    # Wszystkie trasy, także do frontendu, pochodzą z katalogu Consul.
     command:
       - --entrypoints.web.address=:80
       - --providers.consulcatalog=true
       - --providers.consulcatalog.endpoint.address=consul:8500
       - --providers.consulcatalog.exposedbydefault=false
-      - --providers.file.filename=/etc/traefik/frontend.yml
-    volumes:
-      - ./frontend/gateway.yml:/etc/traefik/frontend.yml:ro
     ports:
       - "8002:80"
     depends_on:
@@ -63,7 +67,6 @@ services:
 
   users:
     <<: *service
-    build: .
     environment:
       <<: *service-env
       SERVICE_NAME: users
@@ -134,13 +137,6 @@ services:
       <<: *service-env
       SERVICE_NAME: reports
 
-  portal:
-    <<: *service
-    profiles: ["legacy-portal"]
-    environment:
-      <<: *service-env
-      SERVICE_NAME: portal
-
   frontend:
     build: ./frontend
     restart: unless-stopped
@@ -149,19 +145,6 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
-
-  legacy-web:
-    profiles: ["legacy"]
-    build: .
-    env_file: .env
-    command: sh /app/start-web.sh
-    volumes:
-      - .:/app
-    ports:
-      - "8001:8000"
-    depends_on:
-      db:
-        condition: service_healthy
 
   pgadmin:
     image: dpage/pgadmin4

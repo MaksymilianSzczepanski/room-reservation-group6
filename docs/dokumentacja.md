@@ -3,7 +3,7 @@
 Dokument opisuje działającą implementację aplikacji do wyszukiwania i rezerwowania sal
 w architekturze mikroserwisowej. Jest przeznaczony dla zespołu projektowego,
 osoby prowadzącej laboratorium oraz programistów rozwijających system.
-Stan dokumentacji: **15 listopada 2026**, kod bazowy: `7ef6152`.
+Stan dokumentacji: **13 grudnia 2026**. Wersja do druku: [dokumentacja-techniczna.pdf](dokumentacja-techniczna.pdf).
 
 ## 1 Cel i zakres projektu
 
@@ -80,8 +80,8 @@ pozostaje zadaniem przed wdrożeniem z rzeczywistymi danymi.
 
 Wersje pakietów Pythona są w [requirements.txt](../requirements.txt), a JavaScript
 w [package.json](../frontend/package.json) i [package-lock.json](../frontend/package-lock.json).
-Nowe endpointy używają widoków Django i `JsonResponse`; DRF oraz django-filter pozostają
-w zależnościach projektu, lecz nie stanowią warstwy nowych API.
+Endpointy używają widoków Django i `JsonResponse`, bez dodatkowych bibliotek REST;
+jedyne zależności Pythona to Django i sterownik PostgreSQL.
 
 ```text
 microservices/
@@ -92,19 +92,19 @@ microservices/
   start.sh           schemat, migracje, konta początkowe, rejestracja, serwer
   users/ rooms/ guardians/ reservations/
   decisions/ notifications/ search/ reports/
-  portal/            opcjonalny starszy portal techniczny
+consul/
+  frontend.json      rejestracja frontendu w Consul (trasa i kontrola zdrowia)
 frontend/
   src/               widoki i klient API React
   tests/             testy przeglądarkowe z atrapami API
-  gateway.yml        trasa Traefika do frontendu
 scripts/
   smoke_microservices.py   test przejścia przez osiem usług
+  seed_demo.py             dane demonstracyjne: wydziały, sale, konta, rezerwacje
 docs/                dokumentacja i prezentacja
 ```
 
-Katalogi `config`, `room_reservations`, `security`, `templates` i `static` zawierają
-również wcześniejszą aplikację jednoprocesową. Nowy frontend wykorzystuje jej identyfikację
-wizualną. Dane i endpointy monolitu są odrębne od mikroserwisów.
+Wcześniejsza wersja jednoprocesowa (monolit Django) została usunięta z repozytorium;
+pozostaje w historii Git. Nowy frontend zachował jej identyfikację wizualną.
 
 ## 5 Architektura usług
 
@@ -183,7 +183,6 @@ Usunięcie sali jest blokowane, jeśli ma jakiekolwiek rezerwacje lub przypisany
 
 Usługi korzystają z tego samego konta bazy. Oddzielne schematy organizują własność danych,
 lecz nie zapewniają izolacji uprawnień takiej jak osobne role PostgreSQL lub bazy.
-Monolit zachowuje dane w `public`; automatyczna migracja do usług nie została dodana.
 
 ## 7 Cykl rezerwacji i odporność
 
@@ -198,7 +197,7 @@ stateDiagram-v2
 
 Wniosek musi mieć tytuł, salę i daty ISO 8601 ze strefą czasu. Koniec musi być późniejszy
 od początku, oba terminy muszą przypadać w jednym dniu w Warszawie i mieścić się
-w godzinach 07:00–22:00. Backend nie wymusza obecnie terminu w przyszłości.
+w godzinach 07:00–22:00. Początek musi być w przyszłości; minione terminy backend odrzuca błędem 400.
 
 `pending` i `approved` blokują przedział. Konflikt zachodzi, gdy istniejąca rezerwacja
 zaczyna się przed końcem nowej i kończy po jej początku. Rezerwacje stykające się końcem
@@ -253,15 +252,18 @@ otrzymania wiadomości przez człowieka. Domyślny backend poczty zapisuje ją w
 
 ## 8 Odkrywanie usług i uwierzytelnianie
 
-[register.py](../microservices/register.py) rejestruje usługę przez HTTP API Consula,
-używając standardowej biblioteki Python `urllib.request`. Wpis zawiera nazwę, adres,
-port 8000, tagi routingu Traefika i kontrolę `/health/` co 5 sekund z timeoutem 2 sekundy.
-Rejestracja ma do 30 prób przy starcie. Katalog pozostaje w wolumenie `consul_data`.
+[register.py](../microservices/register.py) rejestruje każdy kontener przez HTTP API Consula,
+używając standardowej biblioteki Python `urllib.request`. Wpis ma unikalny identyfikator
+`<usługa>-<kontener>`, adres IP kontenera, port 8000, tagi routingu Traefika i kontrolę
+`/api/<usługa>/health/` co 5 sekund z timeoutem 2 sekundy. Ścieżka jest właściwa dla usługi,
+więc gdy Docker przydzieli stary adres IP innej usłudze, nieaktualny wpis staje się `critical`;
+po minucie Consul go usuwa. Przy starcie kontener usuwa też wpisy wskazujące jego adres IP.
+Rejestracja ma do 30 prób. Frontend jest opisany plikiem [consul/frontend.json](../consul/frontend.json).
+Katalog pozostaje w wolumenie `consul_data`.
 
 [common.py](../microservices/common.py) pobiera zdrowe instancje przez
-`/v1/health/service/<nazwa>?passing=true`, z timeoutem 2 sekundy, i wybiera pierwszą.
-Następnie wykonuje żądanie z timeoutem 4 sekundy. Nie ma wyboru losowego, circuit breakera
-ani cache adresów. Błąd discovery daje zwykle `503`; błąd 5xx zależności jest mapowany
+`/v1/health/service/<nazwa>?passing=true`, z timeoutem 2 sekundy, i losowo wybiera jedną
+z nich. Następnie wykonuje żądanie z timeoutem 4 sekundy. Nie ma circuit breakera ani cache adresów. Błąd discovery daje zwykle `503`; błąd 5xx zależności jest mapowany
 na `502`. Timeouty dotyczą poszczególnych operacji, nie całego łańcucha żądań.
 
 Logowanie wydaje token podpisany mechanizmem Django signing, ważny 3600 sekund.
@@ -279,31 +281,32 @@ zależności. Status `healthy` należy uzupełniać logami i testem funkcjonalny
 
 ## 9 Testy i potwierdzone wyniki
 
-15 listopada 2026 ponownie wykonano testy wszystkich ośmiu usług na SQLite w pamięci:
+13 grudnia 2026 wykonano testy wszystkich ośmiu usług na SQLite w pamięci:
 
 | Usługa | Liczba testów | Wynik |
 |---|---:|---|
 | users | 5 | OK |
-| rooms | 3 | OK |
-| guardians | 2 | OK |
-| reservations | 5 | OK |
+| rooms | 4 | OK |
+| guardians | 3 | OK |
+| reservations | 7 | OK |
 | decisions | 2 | OK |
 | notifications | 2 | OK |
 | search | 1 | OK |
-| reports | 1 | OK |
-| Łącznie | 21 | OK |
+| reports | 7 | OK |
+| Łącznie | 31 | OK |
 
 Testy obejmują m.in. logowanie, tworzenie kont, idempotentne konto początkowe pracownika,
 uprawnienia, izolację własnych przypisań, konflikty rezerwacji, publiczny kalendarz
 bez danych prywatnych, decyzje, ponawianie powiadomień, wyszukiwanie i raport.
 
-W poprzedniej weryfikacji przeszło 7 testów Playwright w Chrome z atrapami API:
-publiczny odczyt, logowanie i wysłanie wniosku, wyposażenie, zaznaczanie czasu,
-odmowa administracji pracownikowi, blokada składania wniosków przez studenta
-oraz anulowanie logowania. Nie zastępują one integracyjnego testu prawdziwego API.
+Przeszło 9 testów Playwright w Chrome z atrapami API: publiczny odczyt, logowanie
+i wysłanie wniosku, wyposażenie, zaznaczanie czasu, blokada minionych terminów,
+odmowa administracji pracownikowi, blokada składania wniosków przez studenta,
+anulowanie logowania oraz raport zajętości z eksportem CSV. Nie zastępują one integracyjnego testu prawdziwego API.
 
-Wcześniejszy test `scripts/smoke_microservices.py` przeszedł przez Traefik, Consul,
-PostgreSQL i osiem usług. Potwierdzono również logowanie rzeczywistego pracownika,
+Test `scripts/smoke_microservices.py` przeszedł przez Traefik, Consul, PostgreSQL i osiem
+usług, także na kopii repozytorium zbudowanej od zera (`docker compose build --no-cache`)
+z pustą bazą. Potwierdzono również logowanie rzeczywistego pracownika,
 złożenie i anulowanie jego wniosku oraz odmowę dostępu do administracji.
 Nie przeprowadzono testów obciążenia, równoległych transakcji PostgreSQL ani
 pełnego dostarczenia SMTP. Komendy i scenariusz odbioru są w [instrukcji utrzymania](utrzymanie.md).
@@ -337,12 +340,16 @@ Najważniejsze zadania przed wykorzystaniem z rzeczywistymi danymi to ograniczen
 prywatnego odczytu rezerwacji w backendzie, walidacja typów i długości danych wejściowych,
 unieważnianie tokenów po zmianie roli oraz TLS i rozdzielenie uprawnień infrastruktury.
 
-Implementacja nie skaluje automatycznie instancji. Identyfikator wpisu Consula jest
-równy nazwie usługi, więc kolejne repliki nadpisywałyby tę samą rejestrację. Zwiększenie
-liczby replik wymaga unikatowych identyfikatorów i strategii wyboru instancji.
+Implementacja nie skaluje instancji automatycznie, ale obsługuje ręcznie dodane kopie.
+Każdy kontener rejestruje się w Consul pod unikalnym identyfikatorem i własnym adresem IP,
+Traefik rozdziela między nie żądania z zewnątrz, a wywołania wewnętrzne wybierają losowo
+zdrową kopię. W teście z dwiema kopiami `rooms` 40 żądań przez bramę rozłożyło się po 20
+na każdą, a po zatrzymaniu drugiej kopii jej wpis zniknął z katalogu po około minucie.
+Usługi trzymające stan w bazie (`reservations`) korzystają z blokady PostgreSQL, więc
+równoległe kopie nie tworzą kolizji rezerwacji.
 Wspólna baza, Consul i brama są pojedynczymi punktami awarii lokalnej demonstracji.
 
-Brakuje automatycznej migracji danych monolitu, paginacji list API i panelu naprawy
+Brakuje paginacji list API i panelu naprawy
 zablokowanych decyzji. Obecny kod zawiera również powtórzoną definicję i trasę
 publicznego kalendarza; jest to zadanie porządkowe, które nie dodaje drugiego API.
 Dokumentowanie projektu nie zmieniało tych zachowań aplikacji.

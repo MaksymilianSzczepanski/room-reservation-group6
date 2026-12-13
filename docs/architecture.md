@@ -54,11 +54,18 @@ flowchart LR
     Consul -. odkrywanie .- Reservations
 ```
 
-Przy starcie każda usługa rejestruje w Consul adres i kontrolę `/health/`.
-Traefik odczytuje katalog Consul i automatycznie tworzy trasy `/api/<usługa>/`.
-Wywołania wewnętrzne rozpoznają adres przez Consul i mają limit czasu 4 sekundy.
-Katalog Consula jest zapisywany w wolumenie `consul_data`. Frontend ma osobną trasę
-z pliku `frontend/gateway.yml`, z niższym priorytetem niż ścieżki API.
+Przy starcie każdy kontener usługi rejestruje w Consul własny adres IP, unikalny
+identyfikator (`<usługa>-<kontener>`) i kontrolę `/api/<usługa>/health/`. Dzięki temu kilka kopii
+tej samej usługi widać jako osobne instancje, a wpis kopii, która przestała odpowiadać,
+Consul usuwa po minucie. Traefik odczytuje katalog Consul, automatycznie tworzy trasy
+`/api/<usługa>/` i rozdziela ruch między zdrowe kopie. Wywołania wewnętrzne wybierają
+losowo jedną ze zdrowych instancji i mają limit czasu 4 sekundy.
+
+Frontend (nginx z plikami React) nie ma interpretera Pythona, więc nie rejestruje się sam.
+Opisuje go plik [consul/frontend.json](../consul/frontend.json), który Consul wczytuje przy
+starcie (`-config-dir`), razem z kontrolą `/health` i trasą `/` o niższym priorytecie niż
+ścieżki API. Wszystkie trasy bramy pochodzą więc z jednego źródła: katalogu Consul.
+Katalog jest zapisywany w wolumenie `consul_data`.
 
 ## Dostęp do interfejsu
 

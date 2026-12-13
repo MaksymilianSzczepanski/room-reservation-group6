@@ -315,9 +315,10 @@ rezerwacji z identyfikatorami, terminem, tytułem i statusem. Zwykłe ponowienie
 ponownie wiadomości zapisanej jako sent. Idempotencja ma ograniczenia awarii SMTP
 opisane w [dokumentacji projektu](dokumentacja.md#7-cykl-rezerwacji-i-odporność).
 
-Każdy kontener Django udostępnia także `GET /health/` z odpowiedzią
-`{"service":"reservations","status":"ok"}`. To adres kontenera na porcie 8000,
-nie publiczna ścieżka `http://localhost:8002/health/`, którą obsługuje frontend.
+Każdy kontener Django udostępnia `GET /health/` oraz `GET /api/<usługa>/health/` z odpowiedzią
+`{"service":"reservations","status":"ok"}`. Consul sprawdza drugą ścieżkę, bo odpowiada na nią
+tylko właściwa usługa. Kontrole działają na adresie kontenera i porcie 8000; publiczna ścieżka
+`http://localhost:8002/health/` należy do frontendu.
 
 ## 9 Przykład wywołania w PowerShell
 

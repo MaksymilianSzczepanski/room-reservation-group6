@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Dokumentacja techniczna — System rezerwacji sal</title>
+<style>
+  @page { size: A4; margin: 22mm 18mm 20mm 18mm; }
+  @page :first { margin: 0; }
+  :root { --ink: #0f172a; --muted: #475569; --line: #d8e0ea; --accent: #1670c9; --soft: #eef5fd; --green: #15803d; --amber: #b45309; --red: #b91c1c; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Noto Sans", "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 10.2pt; line-height: 1.5; color: var(--ink); }
+  h1, h2, h3 { line-height: 1.25; break-after: avoid; }
+  h2 { font-size: 17pt; margin: 0 0 10pt; padding-bottom: 5pt; border-bottom: 2px solid var(--accent); color: var(--ink); }
+  h3 { font-size: 12pt; margin: 16pt 0 6pt; color: #12385f; }
+  p { margin: 0 0 7pt; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  code { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 8.8pt; background: #f1f5f9; padding: 0 3pt; border-radius: 3px; }
+  pre { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 8.4pt; line-height: 1.45; background: #f6f8fb; border: 1px solid var(--line); border-radius: 6px; padding: 8pt 10pt; margin: 0 0 9pt; white-space: pre-wrap; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 2pt 0 10pt; font-size: 9pt; break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { background: #e9f1fb; color: #12385f; text-align: left; font-weight: 700; padding: 5pt 6pt; border-bottom: 1.5px solid #b9cde6; }
+  td { padding: 4.5pt 6pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; }
+  .chapter { margin-top: 26pt; }
+  h2 + * { break-before: avoid; }
+  .note { background: var(--soft); border-left: 3px solid var(--accent); padding: 7pt 10pt; margin: 4pt 0 10pt; border-radius: 0 6px 6px 0; break-inside: avoid; }
+  .note.warn { background: #fff7e6; border-color: var(--amber); }
+  .note p:last-child { margin-bottom: 0; }
+  figure { margin: 6pt 0 12pt; break-inside: avoid; text-align: center; }
+  figcaption { font-size: 8.6pt; color: var(--muted); margin-top: 4pt; }
+  .muted { color: var(--muted); }
+  .pill { display: inline-block; padding: 0 6pt; border-radius: 99px; font-size: 8.2pt; font-weight: 700; }
+  .ok { background: #dcfce7; color: var(--green); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+
+  /* cover */
+  .cover { height: 297mm; padding: 34mm 24mm 22mm; display: flex; flex-direction: column; background: linear-gradient(160deg, #0f2a4a 0%, #134a85 55%, #1670c9 100%); color: white; break-after: page; }
+  .cover .kicker { font-size: 10pt; letter-spacing: 2.5pt; text-transform: uppercase; color: #bfdcff; font-weight: 700; }
+  .cover h1 { font-size: 34pt; margin: 14pt 0 8pt; line-height: 1.1; }
+  .cover .subtitle { font-size: 15pt; color: #dbeafe; margin-bottom: 30pt; }
+  .cover .facts { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 24pt; font-size: 10pt; border-top: 1px solid rgba(255,255,255,.3); padding-top: 14pt; }
+  .cover .facts span { display: block; color: #bfdcff; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1pt; }
+  .cover .stack { display: flex; flex-wrap: wrap; gap: 6pt; margin-top: 4pt; }
+  .cover .stack b { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); padding: 3pt 9pt; border-radius: 99px; font-weight: 600; font-size: 9.5pt; }
+
+  /* toc */
+  .toc { break-after: page; }
+  .toc h2 { border: none; }
+  .toc ol { list-style: none; padding: 0; margin: 0; counter-reset: none; }
+  .toc li { display: flex; gap: 8pt; padding: 5pt 0; border-bottom: 1px dotted #c3cfdd; font-size: 11pt; }
+  .toc li b { width: 22pt; color: var(--accent); }
+  .toc li small { margin-left: auto; color: var(--muted); font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="kicker">Dokumentacja techniczna</div>
+  <h1>System rezerwacji sal<br>UniwRersu</h1>
+  <div class="subtitle">Aplikacja internetowa w architekturze mikroserwisowej</div>
+  <div class="stack"><b>Django 5.2</b><b>React 18 + PrimeReact</b><b>PostgreSQL 15</b><b>Consul 1.20</b><b>Traefik 3.1</b><b>Docker Compose</b></div>
+  <div class="facts">
+    <div><span>Przedmiot</span>Microservices-based web application development</div>
+    <div><span>Stan dokumentu</span>13 grudnia 2026</div>
+    <div><span>Opracowanie</span>Maksymilian Szczepański</div>
+    <div><span>Repozytorium</span>room-reservation-group6</div>
+  </div>
+</section>
+
+<section class="toc">
+  <h2>Spis treści</h2>
+  <ol>
+    <li><b>1</b>Cel i zakres projektu</li>
+    <li><b>2</b>Wymagania funkcjonalne i role</li>
+    <li><b>3</b>Technologie i struktura repozytorium</li>
+    <li><b>4</b>Architektura systemu</li>
+    <li><b>5</b>Dane i granice odpowiedzialności usług</li>
+    <li><b>6</b>Cykl życia rezerwacji i odporność na awarie</li>
+    <li><b>7</b>Odkrywanie usług, brama API i skalowanie</li>
+    <li><b>8</b>Uwierzytelnianie i bezpieczeństwo</li>
+    <li><b>9</b>Interfejs programistyczny (API)</li>
+    <li><b>10</b>Frontend</li>
+    <li><b>11</b>Raportowanie i raport zajętości sal</li>
+    <li><b>12</b>Uruchomienie, konfiguracja i utrzymanie</li>
+    <li><b>13</b>Testy i weryfikacja</li>
+    <li><b>14</b>Zgodność z instrukcją laboratorium</li>
+    <li><b>15</b>Ograniczenia i kierunki rozwoju</li>
+  </ol>
+</section>
+
+<!-- 1 -->
+<section>
+  <h2>1 Cel i zakres projektu</h2>
+  <p>System umożliwia wyszukiwanie sal dydaktycznych i konferencyjnych uczelni, przeglądanie ich wyposażenia i kalendarza zajętości oraz składanie wniosków o rezerwację. Wniosek pracownika trafia do opiekuna sali, który go zatwierdza lub odrzuca z uzasadnieniem. Administrator zarządza kontami, salami, wyposażeniem i przypisaniami opiekunów oraz przegląda raporty. Student korzysta z wyszukiwarki i publicznego kalendarza bez logowania.</p>
+  <p>Projekt realizuje zadanie laboratoryjne z budowy aplikacji mikroserwisowej. Instrukcja zaproponowała platformę e-commerce, ale dopuszcza inny temat (str. 2) i inny stos technologiczny (str. 4). Zastosowano Django jako szkielet usług, React jako frontend, PostgreSQL do trwałości danych, Consul do odkrywania usług i Traefik jako bramę API. Całość uruchamia Docker Compose.</p>
+  <h3>Zakres implementacji</h3>
+  <ul>
+    <li><b>Osiem usług biznesowych</b> Django: <code>users</code>, <code>rooms</code>, <code>guardians</code>, <code>reservations</code>, <code>decisions</code>, <code>notifications</code>, <code>search</code>, <code>reports</code>.</li>
+    <li><b>Dwa procesy pomocnicze</b> ponawiające operacje po awariach: <code>reservation-worker</code> i <code>decision-worker</code>.</li>
+    <li><b>Frontend</b> React + PrimeReact serwowany przez nginx w osobnym kontenerze.</li>
+    <li><b>Infrastruktura:</b> PostgreSQL (osobny schemat na usługę), Consul (rejestr usług z kontrolą zdrowia), Traefik (jedyne publiczne wejście HTTP).</li>
+  </ul>
+  <div class="note"><p>Publiczny kalendarz pokazuje wyłącznie zajęte przedziały czasu. Nie ujawnia tytułów wniosków, danych wnioskodawcy ani komentarzy opiekuna. Środowisko jest przeznaczone do lokalnej demonstracji i nauki; wymagania wdrożenia produkcyjnego opisano w rozdziale 15.</p></div>
+</section>
+
+<!-- 2 -->
+<section class="chapter">
+  <h2>2 Wymagania funkcjonalne i role</h2>
+  <table>
+    <thead><tr><th style="width:22%">Obszar</th><th>Zaimplementowane zachowanie</th></tr></thead>
+    <tbody>
+      <tr><td>Katalog sal</td><td>Nazwa, budynek (wydział), pojemność, opis i lista wyposażenia.</td></tr>
+      <tr><td>Wyszukiwanie</td><td>Filtry: budynek, nazwa sali, minimalna i maksymalna liczba miejsc, wyposażenie (wiele atrybutów naraz, wymagane wszystkie). Podpowiedzi budynków i sal podczas pisania, przycisk Reset.</td></tr>
+      <tr><td>Kalendarz</td><td>Publiczny widok miesiąca, tygodnia i dnia w strefie Europe/Warsaw. Zaznaczenie zakresu godzin myszą otwiera formularz z wypełnionym terminem.</td></tr>
+      <tr><td>Logowanie</td><td>Konta zakłada administrator; logowanie wydaje podpisany token ważny godzinę.</td></tr>
+      <tr><td>Rezerwacja</td><td>Wniosek pracownika z kontrolą konfliktów; termin w przyszłości, w jednym dniu, w godzinach 07:00–22:00.</td></tr>
+      <tr><td>Decyzja</td><td>Zatwierdzenie lub odrzucenie (z obowiązkowym uzasadnieniem) przez opiekuna danej sali.</td></tr>
+      <tr><td>Anulowanie</td><td>Właściciel wniosku lub administrator anuluje rezerwację oczekującą albo zatwierdzoną.</td></tr>
+      <tr><td>Powiadomienia</td><td>Wiadomość do opiekunów po złożeniu wniosku i do wnioskodawcy po decyzji, z historią wysyłek.</td></tr>
+      <tr><td>Administracja</td><td>Konta, sale, wyposażenie, przypisania opiekunów, historia powiadomień.</td></tr>
+      <tr><td>Raporty</td><td>Statystyki rezerwacji oraz raport procentowej zajętości sal w wybranym okresie z eksportem CSV.</td></tr>
+    </tbody>
+  </table>
+  <h3>Role i uprawnienia</h3>
+  <table>
+    <thead><tr><th style="width:20%">Rola</th><th style="width:14%">Logowanie</th><th>Uprawnienia</th></tr></thead>
+    <tbody>
+      <tr><td>Student / gość</td><td>Nie</td><td>Wyszukiwarka, szczegóły sal, publiczny kalendarz. Konto w grupie <code>Students</code> nie może składać wniosków.</td></tr>
+      <tr><td>Pracownik</td><td>Tak</td><td>Składanie wniosków, lista własnych rezerwacji, anulowanie własnych wniosków.</td></tr>
+      <tr><td>Opiekun sali</td><td>Tak</td><td>Dodatkowo panel opiekuna: zgłoszenia, decyzje, historia i raport zajętości przypisanych sal.</td></tr>
+      <tr><td>Administrator</td><td>Tak</td><td>Zarządzanie systemem, raporty wszystkich sal, historia powiadomień, anulowanie dowolnej rezerwacji.</td></tr>
+    </tbody>
+  </table>
+  <p>Opiekun nie jest globalną rolą konta, lecz przypisaniem <code>user_id</code> do <code>room_id</code> w usłudze <code>guardians</code>. Administrator rozpatruje wnioski tylko wtedy, gdy sam jest przypisany jako opiekun danej sali. Administrator jest rozpoznawany po fladze <code>is_staff</code> Django, udostępnianej w API jako <code>is_admin</code>.</p>
+  <p>Nie zaimplementowano samodzielnej rejestracji kont, edycji terminu istniejącej rezerwacji (wymaga anulowania i nowego wniosku), automatycznego wygaszania wniosków ani eksportu raportów do PDF.</p>
+</section>
+
+<!-- 3 -->
+<section class="chapter">
+  <h2>3 Technologie i struktura repozytorium</h2>
+  <table>
+    <thead><tr><th style="width:26%">Element</th><th>Wersja i zastosowanie</th></tr></thead>
+    <tbody>
+      <tr><td>Backend</td><td>Python 3.11, Django 5.2.12; widoki zwracające <code>JsonResponse</code></td></tr>
+      <tr><td>Baza danych</td><td>PostgreSQL 15, sterownik psycopg2-binary 2.9.9</td></tr>
+      <tr><td>Rejestr usług</td><td>HashiCorp Consul 1.20 (tryb serwera, panel WWW na porcie 8500)</td></tr>
+      <tr><td>Brama API</td><td>Traefik 3.1 z dostawcą tras <code>consulcatalog</code></td></tr>
+      <tr><td>Frontend</td><td>React 18.3.1, PrimeReact 10.9.7, PrimeIcons 7.0, React Router 7.18</td></tr>
+      <tr><td>Kalendarz</td><td>FullCalendar 6.1.19 z integracją Luxon 3 (strefa Europe/Warsaw)</td></tr>
+      <tr><td>Budowanie frontendu</td><td>Vite 7 na Node.js 22; serwowanie przez nginx 1.28-alpine</td></tr>
+      <tr><td>Konteneryzacja</td><td>Docker, Docker Compose; wspólny obraz usług <code>room-reservation-service:local</code></td></tr>
+      <tr><td>Testy</td><td>Django TestCase (SQLite w pamięci), Playwright 1.56.1, skrypt integracyjny przez bramę</td></tr>
+    </tbody>
+  </table>
+  <h3>Struktura katalogów</h3>
+<pre>microservices/
+  common.py        autoryzacja, odpowiedzi JSON, odkrywanie usług w Consul, wywołania HTTP
+  settings.py      konfiguracja jednej usługi (SERVICE_NAME) i jej schematu PostgreSQL
+  bootstrap.py     utworzenie schematu usługi przed migracjami
+  register.py      rejestracja kontenera w Consul (unikalne ID, adres IP, kontrola zdrowia)
+  dispatcher.py    reservation-worker: ponawianie niewysłanych zdarzeń
+  start.sh         schemat → migracje → konta początkowe → rejestracja → serwer
+  users/ rooms/ guardians/ reservations/ decisions/ notifications/ search/ reports/
+consul/
+  frontend.json    definicja usługi frontendu dla Consul (trasa i kontrola zdrowia)
+frontend/
+  src/             widoki React: Search, CalendarPage, Bookings, Admin, OccupancyReport
+  tests/           testy Playwright z atrapami API
+  Dockerfile       budowanie (node:22-alpine) i serwowanie (nginx)
+scripts/
+  smoke_microservices.py   test przejścia przez bramę i osiem usług
+  seed_demo.py             dane demonstracyjne: wydziały, sale, konta, rezerwacje
+docs/              dokumentacja, referencja API, instrukcje, prezentacja
+docker-compose.yml całe środowisko</pre>
+  <p>Wcześniejsza wersja jednoprocesowa (monolit Django) została usunięta z repozytorium i pozostaje dostępna w historii Git. Nowy frontend zachował jej identyfikację wizualną. Jedyne zależności Pythona to Django i sterownik PostgreSQL.</p>
+</section>
+
+<!-- 4 -->
+<section class="chapter">
+  <h2>4 Architektura systemu</h2>
+  <figure>
+    <svg viewBox="0 0 700 470" width="86%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="11">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+      </defs>
+      <!-- browser -->
+      <rect x="270" y="8" width="160" height="40" rx="8" fill="#fff" stroke="#94a3b8"/>
+      <text x="350" y="33" text-anchor="middle" font-weight="700">Przeglądarka</text>
+      <line x1="350" y1="48" x2="350" y2="76" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+      <!-- gateway -->
+      <rect x="230" y="78" width="240" height="44" rx="8" fill="#1670c9"/>
+      <text x="350" y="98" text-anchor="middle" fill="#fff" font-weight="700">Traefik — brama API</text>
+      <text x="350" y="113" text-anchor="middle" fill="#dbeafe" font-size="10">jedyne wejście, port 8002</text>
+      <!-- consul -->
+      <rect x="540" y="78" width="150" height="44" rx="8" fill="#fde7ef" stroke="#db2777"/>
+      <text x="615" y="98" text-anchor="middle" font-weight="700" fill="#9d174d">Consul :8500</text>
+      <text x="615" y="113" text-anchor="middle" font-size="9.5" fill="#9d174d">rejestracja + kontrola /health</text>
+      <line x1="540" y1="100" x2="472" y2="100" stroke="#db2777" stroke-dasharray="4 3" marker-end="url(#a)"/>
+      <text x="506" y="92" text-anchor="middle" font-size="9" fill="#9d174d">trasy</text>
+      <!-- fan-out -->
+      <line x1="350" y1="122" x2="350" y2="146" stroke="#475569" stroke-width="1.5"/>
+      <line x1="62" y1="146" x2="640" y2="146" stroke="#475569" stroke-width="1.5"/>
+      <!-- frontend -->
+      <rect x="10" y="160" width="104" height="54" rx="8" fill="#ecfdf5" stroke="#16a34a"/>
+      <text x="62" y="183" text-anchor="middle" font-weight="700" fill="#166534">frontend</text>
+      <text x="62" y="199" text-anchor="middle" font-size="9.5" fill="#166534">React + nginx</text>
+      <line x1="62" y1="146" x2="62" y2="158" stroke="#475569" marker-end="url(#a)"/>
+      <!-- services -->
+      <g font-size="10.5">
+        <g transform="translate(130,160)"><rect width="66" height="54" rx="8" fill="#eef5fd" stroke="#1670c9"/><text x="33" y="31" text-anchor="middle" font-weight="700">users</text></g>
+        <g transform="translate(203,160)"><rect width="66" height="54" rx="8" fill="#eef5fd" stroke="#1670c9"/><text x="33" y="31" text-anchor="middle" font-weight="700">rooms</text></g>
+        <g transform="translate(276,160)"><rect width="66" height="54" rx="8" fill="#eef5fd" stroke="#1670c9"/><text x="33" y="31" text-anchor="middle" font-weight="700">guardians</text></g>
+        <g transform="translate(349,160)"><rect width="74" height="54" rx="8" fill="#eef5fd" stroke="#1670c9"/><text x="37" y="31" text-anchor="middle" font-weight="700">reservations</text></g>
+        <g transform="translate(430,160)"><rect width="66" height="54" rx="8" fill="#eef5fd" stroke="#1670c9"/><text x="33" y="31" text-anchor="middle" font-weight="700">decisions</text></g>
+        <g transform="translate(503,160)"><rect width="74" height="54" rx="8" fill="#eef5fd" stroke="#1670c9"/><text x="37" y="31" text-anchor="middle" font-weight="700">notifications</text></g>
+        <g transform="translate(584,160)"><rect width="52" height="54" rx="8" fill="#eef5fd" stroke="#1670c9"/><text x="26" y="31" text-anchor="middle" font-weight="700">search</text></g>
+        <g transform="translate(642,160)"><rect width="52" height="54" rx="8" fill="#eef5fd" stroke="#1670c9"/><text x="26" y="31" text-anchor="middle" font-weight="700">reports</text></g>
+      </g>
+      <g stroke="#475569">
+        <line x1="163" y1="146" x2="163" y2="158" marker-end="url(#a)"/><line x1="236" y1="146" x2="236" y2="158" marker-end="url(#a)"/>
+        <line x1="309" y1="146" x2="309" y2="158" marker-end="url(#a)"/><line x1="386" y1="146" x2="386" y2="158" marker-end="url(#a)"/>
+        <line x1="463" y1="146" x2="463" y2="158" marker-end="url(#a)"/><line x1="540" y1="146" x2="540" y2="158" marker-end="url(#a)"/>
+        <line x1="610" y1="146" x2="610" y2="158" marker-end="url(#a)"/><line x1="640" y1="146" x2="668" y2="146"/><line x1="668" y1="146" x2="668" y2="158" marker-end="url(#a)"/>
+      </g>
+      <!-- REST between services -->
+      <rect x="130" y="236" width="564" height="40" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 3"/>
+      <text x="412" y="253" text-anchor="middle" font-size="10" fill="#334155" font-weight="700">Komunikacja między usługami: REST + nagłówek X-Service-Key</text>
+      <text x="412" y="268" text-anchor="middle" font-size="9.5" fill="#475569">adres celu z Consul (/v1/health/service/&lt;nazwa&gt;?passing=true), losowa zdrowa instancja, limit 4 s</text>
+      <g stroke="#94a3b8"><line x1="163" y1="214" x2="163" y2="236"/><line x1="236" y1="214" x2="236" y2="236"/><line x1="309" y1="214" x2="309" y2="236"/><line x1="386" y1="214" x2="386" y2="236"/><line x1="463" y1="214" x2="463" y2="236"/><line x1="540" y1="214" x2="540" y2="236"/><line x1="610" y1="214" x2="610" y2="236"/><line x1="668" y1="214" x2="668" y2="236"/></g>
+      <!-- register arrow -->
+      <!-- workers -->
+      <rect x="130" y="300" width="250" height="44" rx="8" fill="#fff7e6" stroke="#d97706"/>
+      <text x="255" y="318" text-anchor="middle" font-weight="700" fill="#92400e">reservation-worker · decision-worker</text>
+      <text x="255" y="333" text-anchor="middle" font-size="9.5" fill="#92400e">ponawianie zdarzeń i decyzji co 10 s</text>
+      <!-- db -->
+      <rect x="130" y="370" width="564" height="86" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+      <text x="412" y="390" text-anchor="middle" font-weight="700">PostgreSQL 15 — jedna baza, osobny schemat na usługę</text>
+      <g font-size="9.5" fill="#334155">
+        <g transform="translate(146,402)"><rect width="76" height="38" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="38" y="23" text-anchor="middle">users</text></g>
+        <g transform="translate(230,402)"><rect width="76" height="38" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="38" y="23" text-anchor="middle">rooms</text></g>
+        <g transform="translate(314,402)"><rect width="76" height="38" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="38" y="23" text-anchor="middle">guardians</text></g>
+        <g transform="translate(398,402)"><rect width="84" height="38" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="42" y="23" text-anchor="middle">reservations</text></g>
+        <g transform="translate(490,402)"><rect width="76" height="38" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="38" y="23" text-anchor="middle">decisions</text></g>
+        <g transform="translate(574,402)"><rect width="104" height="38" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="52" y="23" text-anchor="middle">notifications</text></g>
+      </g>
+      <text x="412" y="452" text-anchor="middle" font-size="9" fill="#64748b">search i reports są bezstanowe — nie mają własnego schematu danych biznesowych</text>
+      <line x1="255" y1="344" x2="255" y2="368" stroke="#475569" marker-end="url(#a)"/>
+      <line x1="10" y1="0" x2="10" y2="0"/>
+    </svg>
+    <figcaption>Rys. 1. Komponenty systemu i przepływ żądań</figcaption>
+  </figure>
+  <h3>Odpowiedzialność usług</h3>
+  <table>
+    <thead><tr><th style="width:15%">Usługa</th><th style="width:28%">Odpowiedzialność</th><th style="width:26%">Własne dane</th><th>Wywołuje</th></tr></thead>
+    <tbody>
+      <tr><td><code>users</code></td><td>Uwierzytelnianie, konta, role</td><td>Użytkownicy i grupy Django</td><td>—</td></tr>
+      <tr><td><code>rooms</code></td><td>Katalog sal i wyposażenia</td><td>Room, Attribute</td><td>reservations, guardians (kontrola przed usunięciem sali)</td></tr>
+      <tr><td><code>guardians</code></td><td>Przypisania opiekunów do sal</td><td>Assignment</td><td>users, rooms (walidacja przypisania)</td></tr>
+      <tr><td><code>reservations</code></td><td>Terminy, statusy, publiczny kalendarz</td><td>Reservation, OutboxEvent</td><td>users, rooms, notifications</td></tr>
+      <tr><td><code>decisions</code></td><td>Decyzje opiekunów i ich zastosowanie</td><td>Decision</td><td>guardians, reservations</td></tr>
+      <tr><td><code>notifications</code></td><td>Wysyłka i historia wiadomości</td><td>Notification</td><td>guardians, users</td></tr>
+      <tr><td><code>search</code></td><td>Wyszukiwanie z opcjonalnym filtrem wolnego terminu</td><td>brak (bezstanowa)</td><td>rooms, reservations</td></tr>
+      <tr><td><code>reports</code></td><td>Statystyki i raport zajętości</td><td>brak (bezstanowa)</td><td>rooms, reservations, guardians</td></tr>
+    </tbody>
+  </table>
+  <p>Każda usługa to osobny proces Django w osobnym kontenerze. Wszystkie kontenery używają wspólnego obrazu, a zmienna <code>SERVICE_NAME</code> decyduje, którą aplikację Django ładuje proces, z którym schematem bazy się łączy i pod jaką ścieżką <code>/api/&lt;nazwa&gt;/</code> się udostępnia. Mikroserwisy nie wystawiają portów na zewnątrz — ruch z przeglądarki dociera do nich wyłącznie przez bramę.</p>
+</section>
+
+<!-- 5 -->
+<section class="chapter">
+  <h2>5 Dane i granice odpowiedzialności usług</h2>
+  <p>System używa jednej instancji PostgreSQL i jednej bazy. Przed migracjami <code>bootstrap.py</code> tworzy schemat nazwany jak usługa, a każde połączenie ustawia <code>search_path</code> na ten schemat. Tabele i migracje są więc rozdzielone, a usługi nie współdzielą tabel. Identyfikatory obiektów innych usług (np. <code>room_id</code> w rezerwacji) są zwykłymi liczbami, bez kluczy obcych między schematami — ich istnienie sprawdza się przez API właściwej usługi.</p>
+  <table>
+    <thead><tr><th style="width:18%">Encja (usługa)</th><th>Najważniejsze pola i ograniczenia</th></tr></thead>
+    <tbody>
+      <tr><td>User (users)</td><td>Model <code>auth.User</code>: unikatowy login, hasło jako skrót, <code>is_staff</code> = administrator, grupa <code>Students</code> = student</td></tr>
+      <tr><td>Room (rooms)</td><td>Unikatowa nazwa, budynek, pojemność, opis, relacja wiele-do-wielu z Attribute</td></tr>
+      <tr><td>Attribute (rooms)</td><td>Unikatowa nazwa; migracja tworzy domyślne wyposażenie (Komputer, Rzutnik, Mikroskop, Tablica, Dostęp Wi-Fi, Nagłośnienie, Kamera, Drukarka 3D)</td></tr>
+      <tr><td>Assignment (guardians)</td><td><code>user_id</code>, <code>room_id</code>; para unikatowa</td></tr>
+      <tr><td>Reservation (reservations)</td><td><code>room_id</code>, <code>user_id</code>, tytuł, początek, koniec, status, uwagi, uzasadnienie decyzji, data utworzenia</td></tr>
+      <tr><td>OutboxEvent (reservations)</td><td>Unikatowy <code>event_id</code>, rodzaj, dane, dostarczono, liczba prób, ostatni błąd</td></tr>
+      <tr><td>Decision (decisions)</td><td>Unikatowy <code>reservation_id</code>, opiekun, status, komentarz, <code>applied</code>, <code>blocked</code>, ostatni błąd</td></tr>
+      <tr><td>Notification (notifications)</td><td>Unikatowy <code>event_id</code>, odbiorca, temat, treść, stan wysyłki, błąd, data</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>Usunięcie użytkownika</b> dezaktywuje konto (zachowuje historię rezerwacji i decyzji).</li>
+    <li><b>Usunięcie sali</b> jest blokowane, jeśli sala ma jakąkolwiek rezerwację lub przypisanego opiekuna.</li>
+    <li><b>Izolacja:</b> schematy porządkują własność danych, ale usługi łączą się tym samym kontem bazy. Pełną izolację uprawnień zapewniłyby osobne role PostgreSQL lub osobne bazy.</li>
+  </ul>
+</section>
+
+<!-- 6 -->
+<section class="chapter">
+  <h2>6 Cykl życia rezerwacji i odporność na awarie</h2>
+  <figure>
+    <svg viewBox="0 0 640 170" width="88%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="11">
+      <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+      <circle cx="20" cy="70" r="8" fill="#0f172a"/>
+      <line x1="28" y1="70" x2="88" y2="70" stroke="#475569" marker-end="url(#b)"/>
+      <text x="58" y="62" text-anchor="middle" font-size="9">wniosek</text>
+      <rect x="90" y="48" width="110" height="44" rx="22" fill="#fff7e6" stroke="#d97706"/><text x="145" y="75" text-anchor="middle" font-weight="700" fill="#92400e">pending</text>
+      <rect x="320" y="6" width="120" height="44" rx="22" fill="#dcfce7" stroke="#16a34a"/><text x="380" y="33" text-anchor="middle" font-weight="700" fill="#166534">approved</text>
+      <rect x="320" y="90" width="120" height="44" rx="22" fill="#fee2e2" stroke="#dc2626"/><text x="380" y="117" text-anchor="middle" font-weight="700" fill="#991b1b">rejected</text>
+      <rect x="520" y="48" width="112" height="44" rx="22" fill="#f1f5f9" stroke="#64748b"/><text x="576" y="75" text-anchor="middle" font-weight="700" fill="#334155">cancelled</text>
+      <path d="M200 60 L318 32" stroke="#475569" fill="none" marker-end="url(#b)"/><text x="196" y="40" font-size="9">zatwierdzenie</text>
+      <path d="M200 82 L318 110" stroke="#475569" fill="none" marker-end="url(#b)"/><text x="178" y="116" font-size="9">odrzucenie z uzasadnieniem</text>
+      <path d="M440 30 L520 60" stroke="#475569" fill="none" marker-end="url(#b)"/><text x="470" y="34" font-size="9">anulowanie</text>
+      <path d="M145 92 C 160 165, 560 165, 576 94" stroke="#475569" fill="none" marker-end="url(#b)"/><text x="360" y="158" text-anchor="middle" font-size="9">anulowanie przez właściciela lub administratora</text>
+    </svg>
+    <figcaption>Rys. 2. Statusy rezerwacji. Przedział blokują statusy pending i approved.</figcaption>
+  </figure>
+  <h3>Reguły przyjęcia wniosku</h3>
+  <ul>
+    <li>Wymagane: sala, tytuł, początek i koniec w formacie ISO 8601 ze strefą czasu.</li>
+    <li>Początek musi być <b>w przyszłości</b> — minionych terminów nie da się zarezerwować, także przez API (błąd 400).</li>
+    <li>Koniec późniejszy niż początek, oba w tym samym dniu (czas warszawski), w godzinach 07:00–22:00.</li>
+    <li>Konflikt zachodzi, gdy istniejąca rezerwacja <code>pending</code> lub <code>approved</code> zaczyna się przed końcem nowej i kończy po jej początku (błąd 409). Rezerwacje stykające się końcem i początkiem są dozwolone.</li>
+    <li>Student nie może składać wniosków; nieaktywne konto również.</li>
+  </ul>
+  <p>Frontend stosuje te same reguły przed wysłaniem: w kalendarzu nie da się zaznaczyć minionych dni ani godzin, a przy niedozwolonym terminie przycisk „Wyślij wniosek” jest wyłączony i formularz pokazuje powód.</p>
+  <h3>Przebieg złożenia wniosku i decyzji</h3>
+  <table>
+    <thead><tr><th class="num" style="width:5%">#</th><th style="width:20%">Uczestnik</th><th>Krok</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Klient → reservations</td><td><code>POST /api/reservations/</code> z tokenem pracownika.</td></tr>
+      <tr><td class="num">2</td><td>reservations</td><td>Sprawdza konto (users), salę (rooms) i reguły terminu.</td></tr>
+      <tr><td class="num">3</td><td>reservations → PostgreSQL</td><td>W jednej transakcji: blokada <code>pg_advisory_xact_lock(room_id)</code>, kontrola konfliktów, zapis Reservation (pending) i OutboxEvent „created”.</td></tr>
+      <tr><td class="num">4</td><td>reservations → notifications</td><td>Próba powiadomienia opiekunów; odpowiedź 201 z <code>notification_status</code> = sent lub pending_retry.</td></tr>
+      <tr><td class="num">5</td><td>Klient → decisions</td><td><code>POST /api/decisions/</code> z tokenem opiekuna; sprawdzenie przypisania w guardians.</td></tr>
+      <tr><td class="num">6</td><td>decisions</td><td>Trwały zapis decyzji, potem wewnętrzne zastosowanie w reservations (zmiana statusu, OutboxEvent „decided”).</td></tr>
+      <tr><td class="num">7</td><td>reservations → notifications</td><td>Próba powiadomienia wnioskodawcy; decisions zwraca 201 lub 202 (oczekuje na ponowienie).</td></tr>
+    </tbody>
+  </table>
+  <h3>Odporność na awarie</h3>
+  <ul>
+    <li><b>Transakcyjny outbox:</b> wniosek i zdarzenie powiadomienia zapisują się razem. Awaria usługi powiadomień nie usuwa wniosku; <code>reservation-worker</code> ponawia niedostarczone zdarzenia (do 50 rekordów, co 10 s).</li>
+    <li><b>Decyzje:</b> zapisane, ale niezastosowane decyzje ponawia <code>decision-worker</code>. Konflikt z późniejszą zmianą statusu (409) oznacza decyzję jako <code>blocked</code> do ręcznego wyjaśnienia. Zastosowanie tej samej decyzji jest idempotentne.</li>
+    <li><b>Powiadomienia:</b> klucz <code>rodzaj:rezerwacja:odbiorca</code> i blokada rekordu chronią przed ponownym wysłaniem przy zwykłym powtórzeniu (brak gwarancji „dokładnie raz” przy awarii po przyjęciu przez SMTP).</li>
+    <li><b>Współbieżność:</b> blokada doradcza PostgreSQL serializuje równoległe wnioski dla tej samej sali, także między kopiami usługi; zmiany statusu blokują rekord przez <code>select_for_update</code>.</li>
+    <li><b>Limity czasu:</b> odpytanie Consula 2 s, wywołanie usługi 4 s; brak zdrowej instancji daje 503, błąd 5xx zależności — 502.</li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section class="chapter">
+  <h2>7 Odkrywanie usług, brama API i skalowanie</h2>
+  <h3>Rejestracja w Consul</h3>
+  <p>Ostatnim krokiem startu każdego kontenera usługi (<code>start.sh</code>) jest <code>register.py</code>, który przez HTTP API Consula rejestruje instancję:</p>
+  <ul>
+    <li><b>ID</b> w postaci <code>&lt;usługa&gt;-&lt;identyfikator kontenera&gt;</code> i <b>adres IP</b> kontenera — kilka kopii tej samej usługi to osobne instancje;</li>
+    <li>port 8000 i tagi routingu Traefika (<code>PathPrefix(`/api/&lt;usługa&gt;/`)</code>);</li>
+    <li>kontrolę zdrowia <code>GET /api/&lt;usługa&gt;/health/</code> co 5 s z limitem 2 s; instancja krytyczna dłużej niż minutę jest automatycznie usuwana z katalogu.</li>
+  </ul>
+  <p>Ścieżka kontroli jest właściwa dla usługi. Docker po odtworzeniu kontenerów przydziela adresy IP na nowo; gdyby stary wpis <code>rooms</code> wskazywał adres, który dostała teraz usługa <code>reports</code>, ta odpowie 404, więc wpis od razu staje się krytyczny i nie dostaje ruchu. Dodatkowo każdy kontener przy starcie usuwa wpisy wskazujące jego adres IP. Problem wykryto podczas testów odtwarzania środowiska; po poprawce 180 kolejnych żądań przez bramę zakończyło się powodzeniem.</p>
+  <p>Frontend (nginx z plikami React) nie ma interpretera Pythona, więc nie rejestruje się sam. Opisuje go plik <code>consul/frontend.json</code>, który Consul wczytuje przy starcie (<code>-config-dir</code>) — to standardowy mechanizm Consula dla usług bez własnej rejestracji. Definicja zawiera kontrolę <code>/health</code> nginxa i trasę <code>/</code> o niższym priorytecie niż ścieżki API.</p>
+  <h3>Brama Traefik</h3>
+  <p>Traefik korzysta wyłącznie z dostawcy <code>consulcatalog</code> (<code>exposedbydefault=false</code>): tworzy trasy na podstawie tagów zdrowych instancji. Wszystkie trasy, łącznie z frontendem, pochodzą więc z jednego źródła. Na zewnątrz wystawione są tylko port bramy 8002 i panel Consula 8500; pgAdmin jest dostępny wyłącznie w opcjonalnym profilu <code>tools</code>.</p>
+  <table>
+    <thead><tr><th style="width:38%">Ścieżka</th><th>Cel</th></tr></thead>
+    <tbody>
+      <tr><td><code>/api/&lt;usługa&gt;/…</code></td><td>Zdrowe instancje danej usługi (równoważenie round-robin)</td></tr>
+      <tr><td><code>/</code> i pozostałe ścieżki</td><td>Frontend React (nginx), niższy priorytet niż API</td></tr>
+    </tbody>
+  </table>
+  <h3>Komunikacja między usługami</h3>
+  <p><code>common.call()</code> pyta Consula o zdrowe instancje (<code>/v1/health/service/&lt;nazwa&gt;?passing=true</code>), <b>losowo wybiera jedną z nich</b> i wysyła żądanie REST z nagłówkiem <code>X-Service-Key</code>. Usługa w trybie konserwacji (<code>consul maint</code>) lub niezdrowa nie jest wybierana.</p>
+  <h3>Skalowanie — weryfikacja</h3>
+  <div class="note"><p>Uruchomiono drugą kopię usługi <code>rooms</code>. Consul pokazał dwie zdrowe instancje, a 40 żądań <code>GET /api/rooms/</code> przez bramę rozłożyło się po <b>20 na każdą kopię</b>. Po zatrzymaniu drugiej kopii jej wpis zniknął z katalogu po około minucie, a API przez cały czas odpowiadało poprawnie.</p></div>
+  <p>Polecenia do demonstracji (Docker Compose v2.2 zgłasza błąd przy <code>--scale</code>, dlatego kopia jest uruchamiana przez <code>run</code>):</p>
+<pre>docker compose run -d --no-deps --name system_rezerwacji-rooms-replica rooms
+docker stop system_rezerwacji-rooms-replica; docker rm system_rezerwacji-rooms-replica
+# nowszy Docker Compose: docker compose up -d --scale rooms=2</pre>
+</section>
+
+<!-- 8 -->
+<section class="chapter">
+  <h2>8 Uwierzytelnianie i bezpieczeństwo</h2>
+  <ul>
+    <li><b>Token:</b> <code>POST /api/users/login/</code> zwraca token podpisany mechanizmem Django signing (HMAC, ważność 3600 s) z danymi aktora: <code>id</code>, <code>is_admin</code>, <code>is_student</code>. Każda usługa weryfikuje podpis samodzielnie tym samym kluczem <code>AUTH_SIGNING_KEY</code> — bez odpytywania usługi <code>users</code>. To odpowiednik JWT bez zmiany stosu.</li>
+    <li><b>Klient:</b> przechowuje token w <code>sessionStorage</code> i wysyła go w nagłówku <code>Authorization: Bearer</code>. Po wygaśnięciu (401) frontend czyści sesję i prosi o ponowne logowanie.</li>
+    <li><b>Poziomy dostępu</b> deklaruje dekorator <code>@endpoint(access=…)</code>: <code>public</code>, <code>user</code>, <code>admin</code>, <code>internal</code>.</li>
+    <li><b>Wywołania wewnętrzne</b> wymagają nagłówka <code>X-Service-Key</code> (<code>SERVICE_KEY</code>); frontend go nie zna.</li>
+    <li><b>Hasła</b> są przechowywane jako skróty (mechanizm Django), konta początkowe tworzy się ze zmiennych środowiskowych.</li>
+  </ul>
+  <div class="note warn">
+    <p><b>Ograniczenia konfiguracji demonstracyjnej:</b> brak TLS i ACL Consula; ścieżki <code>internal</code> są osiągalne przez bramę, chroni je tylko klucz usługowy; zmiana roli nie unieważnia wydanego tokenu przed jego wygaśnięciem; lista rezerwacji (<code>GET /api/reservations/</code>) jest dostępna dla każdego zalogowanego konta, a widok „Moje rezerwacje” filtruje dane po stronie frontendu. Te punkty należy rozwiązać przed użyciem z prawdziwymi danymi.</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="chapter">
+  <h2>9 Interfejs programistyczny (API)</h2>
+  <p>Wszystkie ścieżki mają prefiks <code>/api/</code> i są dostępne przez bramę (<code>http://localhost:8002</code>). Odpowiedzi i ciała żądań są w JSON; błędy mają postać <code>{"error": "…"}</code> z kodem 400, 401, 403, 404, 409, 502 lub 503. Pełna referencja z przykładami: <code>docs/api.md</code>.</p>
+  <table>
+    <thead><tr><th style="width:9%">Metoda</th><th style="width:37%">Ścieżka</th><th style="width:18%">Dostęp</th><th>Działanie</th></tr></thead>
+    <tbody>
+      <tr><td>POST</td><td><code>/users/login/</code></td><td>publiczny</td><td>Token i dane konta</td></tr>
+      <tr><td>GET</td><td><code>/users/me/</code></td><td>użytkownik</td><td>Dane z tokenu</td></tr>
+      <tr><td>GET, POST</td><td><code>/users/</code></td><td>administrator</td><td>Lista i tworzenie kont</td></tr>
+      <tr><td>GET, PATCH, DELETE</td><td><code>/users/{id}/</code></td><td>administrator</td><td>Odczyt, zmiana (także hasła), dezaktywacja</td></tr>
+      <tr><td>GET, POST</td><td><code>/rooms/</code></td><td>publiczny / admin</td><td>Lista z filtrami, tworzenie sali</td></tr>
+      <tr><td>GET, PATCH, DELETE</td><td><code>/rooms/{id}/</code></td><td>publiczny / admin</td><td>Szczegóły, zmiana, usunięcie nieużywanej sali</td></tr>
+      <tr><td>GET, POST</td><td><code>/rooms/attributes/</code></td><td>publiczny / admin</td><td>Wyposażenie</td></tr>
+      <tr><td>GET, POST</td><td><code>/guardians/</code></td><td>administrator</td><td>Przypisania opiekunów</td></tr>
+      <tr><td>DELETE</td><td><code>/guardians/{id}/</code></td><td>administrator</td><td>Usunięcie przypisania</td></tr>
+      <tr><td>GET</td><td><code>/guardians/mine/</code></td><td>użytkownik</td><td>Sale, których aktor jest opiekunem</td></tr>
+      <tr><td>GET</td><td><code>/reservations/calendar/</code></td><td>publiczny</td><td>Zajęte przedziały sali, bez danych osobowych</td></tr>
+      <tr><td>GET, POST</td><td><code>/reservations/</code></td><td>użytkownik</td><td>Lista, nowy wniosek (nie student)</td></tr>
+      <tr><td>GET, DELETE</td><td><code>/reservations/{id}/</code></td><td>użytkownik / właściciel</td><td>Odczyt, anulowanie</td></tr>
+      <tr><td>GET, POST</td><td><code>/decisions/</code></td><td>opiekun sali</td><td>Decyzje: lista i zatwierdzenie/odrzucenie</td></tr>
+      <tr><td>GET</td><td><code>/search/</code></td><td>publiczny</td><td>Filtry sal; z <code>start</code>+<code>end</code> wyklucza zajęte</td></tr>
+      <tr><td>GET</td><td><code>/reports/</code></td><td>administrator</td><td>Statystyki rezerwacji</td></tr>
+      <tr><td>GET</td><td><code>/reports/occupancy/</code></td><td>opiekun / admin</td><td>Procent zajętości sal w okresie</td></tr>
+      <tr><td>GET</td><td><code>/notifications/</code></td><td>administrator</td><td>Historia wysyłek</td></tr>
+    </tbody>
+  </table>
+  <h3>Filtry wyszukiwania</h3>
+  <p><code>building__icontains</code>, <code>name__icontains</code>, <code>capacity__gte</code>, <code>capacity__lte</code>, powtarzalne <code>attributes__id</code> (sala musi mieć wszystkie wskazane), opcjonalnie <code>start</code> i <code>end</code> (wyklucza sale z kolizją).</p>
+  <h3>Endpointy wewnętrzne (X-Service-Key)</h3>
+  <table>
+    <thead><tr><th style="width:56%">Ścieżka</th><th>Cel</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /users/internal/{id}/</code></td><td>Dane konta bez hasła</td></tr>
+      <tr><td><code>GET /guardians/internal/check/?user_id=&amp;room_id=</code></td><td>Czy użytkownik jest opiekunem sali</td></tr>
+      <tr><td><code>GET /guardians/internal/room/{id}/</code>, <code>…/user/{id}/</code></td><td>Opiekunowie sali, sale opiekuna</td></tr>
+      <tr><td><code>GET /reservations/internal/{id}/</code></td><td>Pełna rezerwacja</td></tr>
+      <tr><td><code>POST /reservations/internal/{id}/decision/</code></td><td>Zastosowanie decyzji (idempotentne)</td></tr>
+      <tr><td><code>GET /reservations/internal/occupied/</code></td><td>Sale z kolizją w przedziale</td></tr>
+      <tr><td><code>GET /reservations/internal/all/</code></td><td>Lista dla raportów, opcjonalnie okres i sale</td></tr>
+      <tr><td><code>POST /notifications/internal/</code></td><td>Obsługa zdarzenia <code>created</code> / <code>decided</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 10 -->
+<section class="chapter">
+  <h2>10 Frontend</h2>
+  <p>Aplikacja jednostronicowa React 18 z biblioteką komponentów PrimeReact, budowana przez Vite i serwowana jako pliki statyczne przez nginx. Wszystkie żądania idą na względny adres <code>/api/</code>, więc frontend nie zna adresów kontenerów — trasowanie zapewnia brama. Kod: <code>frontend/src/</code>.</p>
+  <table>
+    <thead><tr><th style="width:24%">Widok (plik)</th><th>Funkcje</th></tr></thead>
+    <tbody>
+      <tr><td>Wyszukiwarka<br><span class="muted">Search.jsx</span></td><td>Filtry budynku, sali i liczby miejsc; podpowiedzi (AutoComplete) z liczbą sal w budynku oraz budynkiem i pojemnością sali, wyszukiwanie bez polskich znaków; wybór wielu elementów wyposażenia z natychmiastowym filtrowaniem; przycisk Reset; karty sal z wyróżnieniem pasującego wyposażenia.</td></tr>
+      <tr><td>Kalendarz sali<br><span class="muted">CalendarPage.jsx</span></td><td>FullCalendar (miesiąc, tydzień, dzień) w czasie warszawskim; zaznaczenie godzin otwiera formularz z wypełnionym terminem; minione dni wyszarzone i niezaznaczalne; walidacja terminu z wyłączeniem przycisku wysyłki; po zalogowaniu wznowienie rozpoczętej rezerwacji.</td></tr>
+      <tr><td>Moje rezerwacje, panel opiekuna<br><span class="muted">Bookings.jsx</span></td><td>Karty rezerwacji z datą w kolorze statusu, terminem i uzasadnieniem; panel opiekuna: podsumowanie, „Twoje sale” z liczbą oczekujących wniosków, zgłoszenia, historia, raport zajętości; okno decyzji.</td></tr>
+      <tr><td>Administracja<br><span class="muted">Admin.jsx</span></td><td>Zakładki: sale, użytkownicy, opiekunowie, wyposażenie, raporty (w tym raport zajętości), powiadomienia.</td></tr>
+      <tr><td>Raport zajętości<br><span class="muted">OccupancyReport.jsx</span></td><td>Szybki wybór okresu, własne daty, tylko dni robocze; kafelki, paski zajętości sal i dni tygodnia, tabela, eksport CSV.</td></tr>
+      <tr><td>Wspólne<br><span class="muted">App.jsx, api.js, ui.jsx</span></td><td>Układ, nawigacja z aktywną zakładką, okno logowania (podgląd hasła, ostrzeżenie Caps Lock), klient API z tłumaczeniem komunikatów błędów na polski.</td></tr>
+    </tbody>
+  </table>
+  <p>Interfejs jest responsywny (układ dla szerokości telefonu), ma polskie etykiety i komunikaty, atrybuty dostępności (role, <code>aria-label</code>, <code>aria-pressed</code>) oraz identyfikację wizualną wcześniejszej wersji aplikacji.</p>
+</section>
+
+<!-- 11 -->
+<section class="chapter">
+  <h2>11 Raportowanie i raport zajętości sal</h2>
+  <p>Usługa <code>reports</code> jest bezstanowa — oblicza wyniki na żądanie z danych usług <code>rooms</code>, <code>reservations</code> i <code>guardians</code>.</p>
+  <h3>Statystyki ogólne (administrator)</h3>
+  <p><code>GET /api/reports/</code>: liczba sal i rezerwacji, rozkład statusów, liczba zatwierdzonych rezerwacji w każdej sali.</p>
+  <h3>Raport zajętości (opiekun i administrator)</h3>
+  <p><code>GET /api/reports/occupancy/?start=RRRR-MM-DD&amp;end=RRRR-MM-DD[&amp;workdays=1][&amp;room_id=…]</code></p>
+  <div class="note"><p><b>Zajętość [%]</b> = zatwierdzone godziny rezerwacji ÷ (liczba dni w okresie × 15 h) × 100. Dzienny czas dostępny to 07:00–22:00 czasu warszawskiego. Opcja <code>workdays=1</code> pomija soboty i niedziele. Wnioski oczekujące są podawane osobno (<code>pending_hours</code>) i nie wchodzą do procentu; odrzucone i anulowane są pomijane.</p></div>
+  <ul>
+    <li>Opiekun otrzymuje raport wyłącznie dla przypisanych sal (sale z <code>guardians/internal/user/{id}/</code>); próba wskazania cudzej sali daje 403.</li>
+    <li>Okres obejmuje obie daty i może mieć najwyżej 366 dni.</li>
+    <li>Wynik zawiera sumy, wiersz dla każdej sali oraz zajętość według dnia tygodnia.</li>
+    <li>Pobieranie rezerwacji jest zawężone po stronie usługi <code>reservations</code> do okresu i wybranych sal.</li>
+    <li>Eksport CSV jest generowany w przeglądarce w formacie polskiego Excela (średnik, przecinek dziesiętny, UTF-8 z BOM).</li>
+  </ul>
+</section>
+
+<!-- 12 -->
+<section class="chapter">
+  <h2>12 Uruchomienie, konfiguracja i utrzymanie</h2>
+  <h3>Uruchomienie</h3>
+<pre>cp .env.example .env          # uzupełnij hasła i klucze
+docker compose up -d --build
+python scripts/seed_demo.py   # opcjonalnie: dane demonstracyjne</pre>
+  <table>
+    <thead><tr><th style="width:34%">Adres</th><th>Zawartość</th></tr></thead>
+    <tbody>
+      <tr><td><code>http://localhost:8002</code></td><td>Aplikacja (frontend i API przez bramę)</td></tr>
+      <tr><td><code>http://localhost:8500</code></td><td>Panel Consula: usługi, instancje, kontrole zdrowia</td></tr>
+      <tr><td><code>http://localhost:8080</code></td><td>pgAdmin (profil <code>tools</code>)</td></tr>
+    </tbody>
+  </table>
+  <h3>Najważniejsze zmienne środowiskowe</h3>
+  <table>
+    <thead><tr><th style="width:40%">Zmienna</th><th>Znaczenie</th></tr></thead>
+    <tbody>
+      <tr><td><code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASS</code>, <code>DB_HOST</code></td><td>Połączenie z PostgreSQL</td></tr>
+      <tr><td><code>DJANGO_SUPERUSER_USERNAME</code> / <code>_PASSWORD</code></td><td>Konto administratora tworzone przy pierwszym starcie</td></tr>
+      <tr><td><code>DJANGO_EMPLOYEE_USERNAME</code> / <code>_PASSWORD</code></td><td>Opcjonalne początkowe konto pracownika</td></tr>
+      <tr><td><code>AUTH_SIGNING_KEY</code>, <code>SERVICE_KEY</code></td><td>Klucz podpisu tokenów i klucz wywołań wewnętrznych</td></tr>
+      <tr><td><code>EMAIL_BACKEND</code>, <code>EMAIL_*</code></td><td>Wysyłka poczty; domyślnie wiadomości trafiają do logów</td></tr>
+    </tbody>
+  </table>
+  <h3>Dane demonstracyjne</h3>
+  <p><code>scripts/seed_demo.py</code> tworzy przez API pięć wydziałów z 14 salami i wyposażeniem, opiekuna każdego wydziału, pięciu pracowników, konto studenta oraz 32 rezerwacje na dwa tygodnie od najbliższego poniedziałku (zatwierdzone, odrzucone z uzasadnieniem, oczekujące, anulowana). Decyzje podejmują opiekunowie, więc obowiązują zwykłe reguły. Ponowne uruchomienie nie tworzy duplikatów.</p>
+  <h3>Znane sytuacje i rozwiązania</h3>
+  <table>
+    <thead><tr><th style="width:36%">Objaw</th><th>Przyczyna i rozwiązanie</th></tr></thead>
+    <tbody>
+      <tr><td>Wszystkie usługi „unhealthy” po dłuższej przerwie</td><td>Consul odmawia startu po ponad 7 dniach wyłączenia. Konfiguracja ustawia <code>server_rejoin_age_max = 87600h</code>, więc problem nie występuje.</td></tr>
+      <tr><td>Błąd pobierania obrazów przy <code>--build</code></td><td>Brak DNS w Docker Desktop. Restart Docker Desktop; awaryjnie budowanie z <code>--dns 8.8.8.8</code>.</td></tr>
+      <tr><td>Usługa czerwona w Consul</td><td>Sprawdzić <code>docker compose logs &lt;usługa&gt;</code>; po naprawie usługa rejestruje się ponownie przy starcie.</td></tr>
+      <tr><td>Prace serwisowe</td><td><code>consul maint -enable -service=&lt;ID instancji&gt;</code> wyłącza instancję z ruchu.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 13 -->
+<section class="chapter">
+  <h2>13 Testy i weryfikacja</h2>
+  <h3>Testy jednostkowe i API usług (Django)</h3>
+  <p>Uruchamiane osobno dla każdej usługi: <code>SERVICE_NAME=&lt;usługa&gt; python microservices/manage.py test microservices.&lt;usługa&gt;</code>. Wynik z 13 grudnia 2026:</p>
+  <table>
+    <thead><tr><th>Usługa</th><th class="num">Testy</th><th>Wynik</th><th>Przykładowy zakres</th></tr></thead>
+    <tbody>
+      <tr><td>users</td><td class="num">5</td><td><span class="pill ok">OK</span></td><td>logowanie, tworzenie kont, uprawnienia, konto początkowe</td></tr>
+      <tr><td>rooms</td><td class="num">4</td><td><span class="pill ok">OK</span></td><td>tworzenie i filtrowanie sal, zapis tylko dla administratora, blokada usunięcia używanej sali, ścieżka zdrowia właściwa dla usługi</td></tr>
+      <tr><td>guardians</td><td class="num">3</td><td><span class="pill ok">OK</span></td><td>izolacja przypisań, endpointy wewnętrzne</td></tr>
+      <tr><td>reservations</td><td class="num">7</td><td><span class="pill ok">OK</span></td><td>konflikty, termin w przeszłości, kalendarz bez danych prywatnych, outbox</td></tr>
+      <tr><td>decisions</td><td class="num">2</td><td><span class="pill ok">OK</span></td><td>zatwierdzenie przez opiekuna, zachowanie decyzji do ponowienia przy awarii</td></tr>
+      <tr><td>notifications</td><td class="num">2</td><td><span class="pill ok">OK</span></td><td>idempotentna wysyłka, widoczność nieudanej wysyłki</td></tr>
+      <tr><td>search</td><td class="num">1</td><td><span class="pill ok">OK</span></td><td>wykluczanie zajętych sal</td></tr>
+      <tr><td>reports</td><td class="num">7</td><td><span class="pill ok">OK</span></td><td>statystyki, zajętość, dni robocze, uprawnienia, walidacja okresu</td></tr>
+      <tr><td><b>Razem</b></td><td class="num"><b>31</b></td><td><span class="pill ok">OK</span></td><td></td></tr>
+    </tbody>
+  </table>
+  <h3>Testy przeglądarkowe (Playwright)</h3>
+  <p>9 scenariuszy, wszystkie zakończone powodzeniem: przeglądanie bez logowania; logowanie i wniosek z poprawną strefą czasu; filtr wielu elementów wyposażenia i Reset; zaznaczenie godzin w kalendarzu; blokada minionych terminów i wyłączony przycisk; brak dostępu pracownika do administracji; student bez formularza rezerwacji; anulowanie logowania bez wznowienia starego wniosku; raport zajętości z eksportem CSV.</p>
+  <h3>Testy integracyjne</h3>
+  <ul>
+    <li><code>scripts/smoke_microservices.py</code> — scenariusz przez prawdziwą bramę, Consul, bazę i osiem usług: logowanie, konto, sala, przypisanie, wyszukiwanie, rezerwacja, decyzja, powiadomienia, raport.</li>
+    <li><b>Budowanie od zera:</b> kopia repozytorium z <code>.env</code> utworzonym z <code>.env.example</code> zbudowana poleceniem <code>docker compose build --no-cache --pull</code> (około minuty), uruchomiona na pustej bazie; test integracyjny, skrypt danych demonstracyjnych i 9 testów przeglądarkowych zakończyły się powodzeniem.</li>
+    <li>Ręcznie zweryfikowano: odrzucenie rezerwacji w przeszłości przez API, równoważenie ruchu między dwiema kopiami <code>rooms</code>, automatyczne wyrejestrowanie zatrzymanej kopii, raport zajętości na danych rzeczywistych.</li>
+  </ul>
+  <p class="muted">Nie przeprowadzono testów obciążeniowych ani testów dostarczenia poczty przez prawdziwy serwer SMTP.</p>
+</section>
+
+<!-- 14 -->
+<section class="chapter">
+  <h2>14 Zgodność z instrukcją laboratorium</h2>
+  <p>Źródło: „Microservices-based web application development — Laboratory instructions” (88 stron). Numery stron odnoszą się do tego dokumentu.</p>
+  <table>
+    <thead><tr><th style="width:27%">Wymaganie (str.)</th><th style="width:10%">Stan</th><th>Realizacja</th></tr></thead>
+    <tbody>
+      <tr><td>1. Basic Microservice Creation (14)</td><td><span class="pill ok">✓</span></td><td>Usługa <code>users</code> z CRUD kont (usuwanie jako dezaktywacja); analogiczny CRUD sal w <code>rooms</code>.</td></tr>
+      <tr><td>2. Data Persistence and Caching (25)</td><td><span class="pill ok">✓</span></td><td>PostgreSQL z trwałym wolumenem, schemat na usługę. Cache opisany jako opcjonalny — nie wdrożono.</td></tr>
+      <tr><td>3. Service Discovery Integration (36)</td><td><span class="pill ok">✓</span></td><td>Consul: rejestracja każdej instancji z kontrolą zdrowia, frontend przez definicję usługi, wyszukiwanie zdrowych instancji przy każdym wywołaniu.</td></tr>
+      <tr><td>4. API Gateway Setup (45)</td><td><span class="pill ok">✓</span></td><td>Traefik jako jedyne wejście, trasy z katalogu Consul, równoważenie między kopiami.</td></tr>
+      <tr><td>5. Inter-Service Communication (54)</td><td><span class="pill ok">✓</span></td><td>Usługa <code>notifications</code> połączona z <code>users</code> i <code>reservations</code> (odpowiednik „Orders”) przez REST, z transakcyjnym outboxem i ponawianiem.</td></tr>
+      <tr><td>6. Containerize Microservices (66)</td><td><span class="pill ok">✓</span></td><td>Każda usługa, frontend i infrastruktura w osobnym kontenerze; Docker Compose.</td></tr>
+      <tr><td>Raport (5)</td><td><span class="pill ok">✓</span></td><td>Niniejszy dokument oraz <code>docs/</code>: referencja API, instrukcja użytkownika, utrzymanie.</td></tr>
+      <tr><td>Kod i konfiguracja (5)</td><td><span class="pill ok">✓</span></td><td>Repozytorium z kodem usług, frontendem, Compose i przykładowym <code>.env</code>.</td></tr>
+      <tr><td>Skrypty testowe (5)</td><td><span class="pill ok">✓</span></td><td>31 testów Django, 9 testów Playwright, skrypt integracyjny.</td></tr>
+      <tr><td>Prezentacja (5)</td><td>w toku</td><td>Szkic w <code>docs/prezentacja.html</code>; dane demonstracyjne ze <code>seed_demo.py</code>.</td></tr>
+    </tbody>
+  </table>
+  <h3>Elementy z części „dla chętnych”</h3>
+  <ul>
+    <li><b>Authentication and Authorization (8):</b> podpisane tokeny, role, klucz usługowy.</li>
+    <li><b>Resilience and Fault Tolerance (9):</b> outbox, procesy ponawiające, limity czasu, wyłączanie niezdrowych instancji.</li>
+    <li><b>Load Balancing (12):</b> round-robin w bramie, losowy wybór instancji w wywołaniach wewnętrznych.</li>
+    <li><b>Microservices Testing (13):</b> testy każdej usługi, testy przeglądarkowe, test integracyjny.</li>
+    <li><b>Deployment and Scaling (16):</b> uruchamianie dodatkowych kopii usług z automatyczną rejestracją i wyrejestrowaniem.</li>
+  </ul>
+  <p class="muted">Nie wdrożono: centralnej konfiguracji, rozproszonego śledzenia, brokera komunikatów (RabbitMQ), wersjonowania API ani Kubernetes.</p>
+</section>
+
+<!-- 15 -->
+<section class="chapter">
+  <h2>15 Ograniczenia i kierunki rozwoju</h2>
+  <h3>Przed użyciem z prawdziwymi danymi</h3>
+  <ul>
+    <li>Ograniczenie odczytu rezerwacji po stronie backendu do właściciela, opiekuna i administratora.</li>
+    <li>TLS, ACL Consula, osobny listener dla ścieżek wewnętrznych, zewnętrzny magazyn sekretów.</li>
+    <li>Unieważnianie tokenów po zmianie roli lub dezaktywacji konta; limity prób logowania.</li>
+    <li>Pełniejsza walidacja typów i długości danych wejściowych.</li>
+  </ul>
+  <h3>Architektura</h3>
+  <ul>
+    <li>Wspólna baza, pojedynczy Consul i brama są pojedynczymi punktami awarii środowiska demonstracyjnego.</li>
+    <li>Kontrola <code>/health/</code> potwierdza działanie procesu HTTP, nie sprawdza bazy ani zależności.</li>
+    <li>Możliwe rozszerzenia: cache katalogu sal (Redis), broker komunikatów zamiast REST dla powiadomień, centralna konfiguracja w Consul KV, śledzenie rozproszone, paginacja list API.</li>
+  </ul>
+  <h3>Funkcjonalne</h3>
+  <ul>
+    <li>Edycja terminu istniejącej rezerwacji, wygaszanie nierozpatrzonych wniosków, rezerwacje cykliczne.</li>
+    <li>Panel naprawy zablokowanych decyzji, eksport raportów do PDF.</li>
+  </ul>
+</section>
+
+</body>
+</html>

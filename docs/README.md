@@ -6,6 +6,7 @@ Wartości haseł i kluczy z lokalnego `.env` nie są częścią dokumentacji.
 
 | Dokument | Zawartość | Dla kogo |
 |---|---|---|
+| [Dokumentacja techniczna (PDF)](dokumentacja-techniczna.pdf) | Pełny opis techniczny w wersji do druku i oddania; źródło: [pdf/dokumentacja-techniczna.html](pdf/dokumentacja-techniczna.html) | Prowadzący i zespół |
 | [Dokumentacja projektu](dokumentacja.md) | Cel, wymagania, architektura, dane, przepływy, testy i ograniczenia | Zespół i prowadzący |
 | [Instrukcja użytkownika](uzytkownik.md) | Wyszukiwanie, logowanie, wnioski, decyzje i administracja | Student, pracownik, opiekun, administrator |
 | [Uruchomienie i utrzymanie](utrzymanie.md) | Konfiguracja, Docker, Consul, maintenance, logi, rozwój i diagnostyka | Osoba uruchamiająca aplikację |
@@ -16,4 +17,3 @@ Wartości haseł i kluczy z lokalnego `.env` nie są częścią dokumentacji.
 | [Prezentacja HTML](prezentacja.html) | Materiał do otwarcia w przeglądarce | Prezentujący |
 
 Pierwsze uruchomienie zacznij od [konfiguracji środowiska](utrzymanie.md#1-wymagania-i-konfiguracja).
-Opis starszej aplikacji Django znajduje się w archiwalnej części głównego [README](../README.md#archiwalny-opis-aplikacji-jednoprocesowej).

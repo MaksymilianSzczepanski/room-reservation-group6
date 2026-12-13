@@ -41,7 +41,6 @@
 
 ## Ograniczenia i rozszerzenia
 
-- Dane monolitu pozostają w public; nie ma automatycznej migracji do nowych schematów.
 - Podpisany token zawiera rolę ważną przez godzinę; zmiana roli nie unieważnia go natychmiast.
 - Serwer Django i brak TLS są przeznaczone do lokalnej demonstracji.
 - CSV/PDF, edycja czasu istniejących rezerwacji i automatyczne wygaszanie wniosków

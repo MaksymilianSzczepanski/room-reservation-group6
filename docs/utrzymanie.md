@@ -70,16 +70,14 @@ rejestrują się w Consul i uruchamiają serwery. Rejestracja i kontrole zdrowia
 | `http://localhost:8002/` | Frontend React i brama API |
 | `http://localhost:8500/` | Panel Consula |
 | `http://localhost:5173/` | Vite tylko podczas lokalnego developmentu |
-| `http://localhost:8001/` | Starszy monolit po włączeniu profilu legacy |
 | `http://localhost:8080/` | pgAdmin po włączeniu profilu tools |
 
 Nowe usługi Django nie mają osobnych portów wystawionych na hosta.
 PostgreSQL działa w sieci Compose na `db:5432`. Frontend jest dostępny przez Traefik.
-Port 8000 może należeć do pozostałości wcześniejszej instalacji; nowy Compose używa
-dla opcjonalnego monolitu portu 8001.
 
 Po zalogowaniu jako administrator utwórz salę, pracownika i przypisanie opiekuna.
-W pustej instalacji nie ma gotowych sal. Migracja rooms dodaje początkowe atrybuty wyposażenia.
+W pustej instalacji nie ma gotowych sal. Migracja rooms dodaje początkowe atrybuty wyposażenia,
+a `python scripts/seed_demo.py` wypełnia system danymi demonstracyjnymi (rozdział 9).
 Pełny scenariusz użytkownika: [uzytkownik.md](uzytkownik.md).
 
 ## 3 Sprawdzanie działania
@@ -98,10 +96,14 @@ W Consul wybierz **Services**, następnie nazwę i kontrole zdrowia.
 Sprawdzenie pojedynczego HTTP health check bezpośrednio w kontenerze:
 
 ```bash
-docker compose exec reservations python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/health/').read().decode())"
+docker compose exec reservations python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/api/reservations/health/').read().decode())"
 ```
 
-`/health/` sprawdza odpowiedź procesu HTTP, nie dostępność bazy i wszystkich zależności.
+Consul sprawdza ścieżkę właściwą dla usługi (`/api/<usługa>/health/`). Gdy Docker po
+odtworzeniu kontenerów przydzieli stary adres IP innej usłudze, ta odpowie 404, więc
+nieaktualny wpis od razu staje się `critical` i znika z katalogu po minucie. Dodatkowo
+każdy kontener przy starcie usuwa wpisy, które wskazują jego adres IP.
+Kontrola sprawdza odpowiedź procesu HTTP, nie dostępność bazy i wszystkich zależności.
 Do kontroli funkcjonalnej używaj także API i skryptu smoke opisanego w rozdziale 9.
 
 ## 4 Zarządzanie kontenerami
@@ -150,7 +152,7 @@ działa. To mechanizm Consula, odrębny od Docker stop.
 Włączenie dla rezerwacji:
 
 ```bash
-docker compose exec consul consul maint -enable -service=reservations -reason="Prace serwisowe"
+docker compose exec consul consul maint -enable -service=reservations-<kontener> -reason="Prace serwisowe"
 ```
 
 Lista aktywnych maintenance:
@@ -162,10 +164,11 @@ docker compose exec consul consul maint
 Wyłączenie i przywrócenie udziału w discovery:
 
 ```bash
-docker compose exec consul consul maint -disable -service=reservations
+docker compose exec consul consul maint -disable -service=reservations-<kontener>
 ```
 
-`-service` wskazuje ID rejestracji, w tej aplikacji równe nazwie usługi. Sprawdź
+`-service` wskazuje ID rejestracji w postaci `<usługa>-<identyfikator kontenera>`; pełne ID
+widać w panelu Consula po wejściu w instancję. Sprawdź
 kontrolę maintenance w panelu Consula. Wywołania `common.py` wybierają tylko instancje
 passing, więc usługa w maintenance nie będzie wybrana. Zależne funkcje mogą być niedostępne.
 Po zakończeniu demonstracji lub prac wyłącz maintenance jawnie.
@@ -197,7 +200,7 @@ nie zostanie automatycznie wysłany ponownie po późniejszej konfiguracji SMTP.
 
 ## 7 Trwałość i kopia bazy
 
-Wolumen `postgres_data` przechowuje wszystkie schematy usług i ewentualne dane monolitu.
+Wolumen `postgres_data` przechowuje wszystkie schematy usług.
 `consul_data` przechowuje katalog Consula. Zwykłe zatrzymanie i odtworzenie kontenerów
 nie usuwa tych danych. Opcje usuwania wolumenów nie są procedurą codziennego restartu.
 
@@ -213,8 +216,6 @@ docker compose cp db:/tmp/rezerwacje.dump backups/rezerwacje.dump
 Kopia zawiera dane aplikacji i hashe haseł. Przechowuj ją poza publicznym repozytorium.
 Polecenie nadpisze poprzedni plik o tej nazwie; do kolejnych kopii stosuj własne datowane nazwy.
 Odtwarzanie sprawdzaj na osobnej bazie testowej przed użyciem na działającej instalacji.
-Plik `backup_bazy.sql` w katalogu głównym jest materiałem starszej aplikacji,
-a nie potwierdzoną bieżącą kopią wszystkich schematów mikroserwisów.
 
 ## 8 Praca programistyczna
 
@@ -268,6 +269,17 @@ Skrypt odczytuje dane administratora ze środowiska lub `.env` i domyślnie uży
 decyzję i powiadomienia; **pozostawia dane testowe w bazie**. Wykonuj go na lokalnej
 bazie demonstracyjnej. Wynik `{"result":"ok", ...}` potwierdza przejście scenariusza,
 nie test obciążenia ani dostarczenie wiadomości do skrzynki.
+
+Skalowanie usługi (np. na prezentacji), przy Docker Compose v2.2, w którym `--scale` zgłasza błąd sieci:
+
+```powershell
+docker compose run -d --no-deps --name system_rezerwacji-rooms-replica rooms
+# w panelu Consula usługa rooms pokaże „2 instances”; brama rozdziela ruch między kopie
+docker stop system_rezerwacji-rooms-replica; docker rm system_rezerwacji-rooms-replica
+```
+
+Wpis zatrzymanej kopii znika z Consula po około minucie. W nowszym Docker Compose
+to samo daje `docker compose up -d --scale rooms=2`.
 
 Dane demonstracyjne do prezentacji:
 
@@ -333,13 +345,11 @@ Nie publikuj jej pełnego wyniku z sekretami w zgłoszeniach i dokumentacji.
 
 ```bash
 docker compose --profile tools up -d pgadmin
-docker compose --profile legacy up -d legacy-web
-docker compose --profile legacy-portal up -d portal
 ```
 
-`legacy-web` jest monolitem na porcie 8001 i nie korzysta z nowych schematów usług.
-Portal techniczny ma trasę o niższym priorytecie niż frontend React; jego uruchomienie
-nie zastępuje domyślnej strony React. Katalogi legacy pozostają dla porównania i historii.
+pgAdmin jest jedynym opcjonalnym komponentem. Wcześniejsza wersja jednoprocesowa
+(monolit Django) i jej portal techniczny zostały usunięte z repozytorium; pozostają
+dostępne w historii Git.
 
 Przed udostępnieniem aplikacji poza lokalnym środowiskiem potrzebne są m.in. TLS,
 ochrona panelu Consula, kontrola dostępu do wewnętrznego API, odpowiedni serwer Django,

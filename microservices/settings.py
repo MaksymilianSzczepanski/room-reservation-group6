@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 SERVICE_NAME = os.environ.get("SERVICE_NAME", "rooms")
-SERVICES = {"users", "rooms", "guardians", "reservations", "decisions", "notifications", "search", "reports", "portal"}
+SERVICES = {"users", "rooms", "guardians", "reservations", "decisions", "notifications", "search", "reports"}
 if SERVICE_NAME not in SERVICES:
     raise RuntimeError(f"Unknown SERVICE_NAME: {SERVICE_NAME}")
 
@@ -15,13 +15,10 @@ ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*").split(",")
 INSTALLED_APPS = ["django.contrib.contenttypes"]
 if SERVICE_NAME == "users":
     INSTALLED_APPS.append("django.contrib.auth")
-if SERVICE_NAME == "portal":
-    INSTALLED_APPS.append("django.contrib.staticfiles")
 INSTALLED_APPS.append(f"microservices.{SERVICE_NAME}")
 MIDDLEWARE = ["django.middleware.common.CommonMiddleware"]
 ROOT_URLCONF = "microservices.urls"
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True}]
-STATIC_URL = "/static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 USE_TZ = True
 TIME_ZONE = "Europe/Warsaw"

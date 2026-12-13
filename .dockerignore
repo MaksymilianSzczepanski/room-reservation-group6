@@ -7,9 +7,10 @@ __pycache__
 *.sqlite3
 .venv
 venv
-staticfiles
-backup_bazy.sql
-**/node_modules
-frontend/dist
-frontend/test-results
-frontend/playwright-report
+# Obraz usług Django potrzebuje tylko katalogu microservices i requirements.txt.
+frontend
+docs
+scripts
+consul
+*.odt
+.~lock.*
